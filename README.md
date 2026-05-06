@@ -8,8 +8,8 @@ ERMS is built with **plain PHP**, **vanilla JavaScript**, and **server-side rend
 
 ## What's Included
 
-| Feature                  | Description                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------- |
+| Feature               | Description                                                                      |
+| --------------------- | -------------------------------------------------------------------------------- |
 | **Student Portal**    | Browse events, register, join waitlists, track registration history              |
 | **Organizer Portal**  | Manage events, registrations, exports, and profile settings                      |
 | **Admin Panel**       | User, event, category, and invite management with audit logging                  |
@@ -89,7 +89,7 @@ ERMS is built with **plain PHP**, **vanilla JavaScript**, and **server-side rend
 
 ### Local Development Setup
 
-> For detailed setup instructions, see [INSTALLATION.md](INSTALLATION.md)
+> For detailed setup instructions, see [INSTALLATION.md](resources/INSTALLATION.md)
 
 1. Place the project in your XAMPP `htdocs`:
 
@@ -112,7 +112,7 @@ ERMS is built with **plain PHP**, **vanilla JavaScript**, and **server-side rend
 
 ### Production Deployment
 
-> For comprehensive deployment guide, see [DEPLOY.md](DEPLOY.md)
+> For comprehensive deployment guide, see [DEPLOY.md](resources/DEPLOY.md)
 
 1. Upload project files to web root
 2. Create database in your host panel
@@ -171,7 +171,7 @@ MAINTENANCE_MODE=0
 
 > **Security Note:** Never commit `config.php` or `.env`. Add them to `.gitignore`.
 
-For detailed configuration options, see [CONFIG.md](CONFIG.md)
+For detailed configuration options, see [CONFIG.md](resources/CONFIG.md)
 
 ## Database Migrations
 
@@ -186,17 +186,20 @@ For detailed configuration options, see [CONFIG.md](CONFIG.md)
 | `db/007_security_upgrade.sql` | 2FA, device history, security alerts |
 | `db/008_passkeys.sql`         | Passkey and WebAuthn support         |
 
-> See [db/README.md](db/README.md) for migration order and upgrade notes.
+> See [Database Guide](resources/DEPLOY.md#database-migrations) for migration order and upgrade notes.
 
 ## Documentation
 
-- [INSTALLATION.md](INSTALLATION.md) - Detailed setup guide
-- [DEPLOY.md](DEPLOY.md) - Production deployment guide
-- [CONFIG.md](CONFIG.md) - Configuration reference
-- [ARCHITECTURE.md](ARCHITECTURE.md) - Project structure and code organization
-- [FEATURES.md](FEATURES.md) - Detailed feature documentation
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) - Common issues and solutions
-- [CONTRIBUTING.md](CONTRIBUTING.md) - Development guidelines
+All documentation is located in the `resources/` folder:
+
+- [INSTALLATION.md](resources/INSTALLATION.md) - Detailed setup guide
+- [DEPLOY.md](resources/DEPLOY.md) - Production deployment guide
+- [CONFIG.md](resources/CONFIG.md) - Configuration reference
+- [ARCHITECTURE.md](resources/ARCHITECTURE.md) - Project structure and code organization
+- [FEATURES.md](resources/FEATURES.md) - Detailed feature documentation
+- [SECURITY.md](resources/SECURITY.md) - Security policies and best practices
+- [TROUBLESHOOTING.md](resources/TROUBLESHOOTING.md) - Common issues and solutions
+- [CONTRIBUTING.md](resources/CONTRIBUTING.md) - Development guidelines
 
 ## Common Pages
 
@@ -215,7 +218,7 @@ For detailed configuration options, see [CONFIG.md](CONFIG.md)
 
 ## Troubleshooting
 
-For common issues and solutions, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+For common issues and solutions, see [TROUBLESHOOTING.md](resources/TROUBLESHOOTING.md)
 
 Common quick fixes:
 

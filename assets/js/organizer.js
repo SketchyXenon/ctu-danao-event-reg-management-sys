@@ -78,6 +78,9 @@
 function orgOpenModal(id) {
   var el = document.getElementById(id);
   if (!el) return;
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
   el.classList.add('open');
   el.style.display = 'flex';
 }
@@ -85,6 +88,9 @@ function orgOpenModal(id) {
 function orgCloseModal(id) {
   var el = document.getElementById(id);
   if (!el) return;
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
   el.classList.remove('open');
   el.style.display = 'none';
 }
@@ -223,11 +229,13 @@ document.addEventListener('submit', function (e) {
   }
 
   var msg = form.getAttribute('data-org-confirm') || 'Are you sure?';
+  var title = form.getAttribute('data-org-confirm-title') || 'Review action';
+  var subtext = form.getAttribute('data-org-confirm-subtext') || 'Please review the form before submitting it.';
   e.preventDefault();
   window.ermsConfirm({
-    title: 'Confirm submission',
+    title: title,
     message: msg,
-    subtext: 'Please verify this form before sending it.',
+    subtext: subtext,
     confirmText: 'Submit',
     cancelText: 'Cancel',
     tone: 'danger'
@@ -259,7 +267,7 @@ document.addEventListener('click', async function (e) {
     ? 'Cancel ' + subject + ' for "' + eventTitle + '"?'
         : 'Change ' + subject + ' to ' + nextStatus + '?';
   var ok = await window.ermsConfirm({
-    title: 'Confirm status change',
+    title: 'Review status change',
     message: confirmMsg,
     subtext: 'This updates the registration immediately.',
     confirmText: 'Update',
@@ -320,11 +328,11 @@ async function quickStatus(rid, newStatus) {
   var csrfEl = document.getElementById('csrfToken');
   if (!csrfEl) {
     await window.ermsAlert({
-      title: 'Session issue',
-      message: 'CSRF token missing. Please reload the page.',
-      subtext: 'Refreshing the page will restore a valid token.',
+      title: 'Session expired',
+      message: 'Your session token is missing or expired.',
+      subtext: 'Reload the page to continue safely.',
       confirmText: 'OK',
-      tone: 'primary'
+      tone: 'danger'
     });
     return;
   }
@@ -352,14 +360,14 @@ async function quickStatus(rid, newStatus) {
     }
     if (!data.ok) {
       if (document.getElementById('orgToast')) {
-        showOrgToast('Error: ' + (data.error || 'Could not update'), false);
+        showOrgToast(data.error || 'Unable to save the registration status.', false);
       } else {
         window.ermsAlert({
-          title: 'Update failed',
-          message: 'Could not update: ' + (data.error || 'unknown error'),
-          subtext: 'Please try again.',
+          title: 'Status update failed',
+          message: 'We could not save the registration status.',
+          subtext: data.error ? ('Server message: ' + data.error) : 'Please try again.',
           confirmText: 'OK',
-          tone: 'primary'
+          tone: 'danger'
         });
       }
       return;
@@ -397,8 +405,8 @@ async function quickStatus(rid, newStatus) {
     if (err instanceof SyntaxError) {
       var reloadOk = await window.ermsConfirm({
         title: 'Session expired',
-        message: 'Your session token has expired. The page needs to reload. Reload now?',
-        subtext: 'Reloading will refresh the CSRF token and restore the page.',
+        message: 'Your session token expired and the page needs to reload.',
+        subtext: 'Reloading will refresh the token and keep your changes protected.',
         confirmText: 'Reload',
         cancelText: 'Stay',
         tone: 'primary'
@@ -408,11 +416,11 @@ async function quickStatus(rid, newStatus) {
       }
     } else {
       await window.ermsAlert({
-        title: 'Network error',
-        message: 'Network error. Please try again.',
-        subtext: 'Your changes were not saved.',
+        title: 'Unable to reach server',
+        message: 'We could not connect to the server.',
+        subtext: 'Your changes were not saved. Please try again.',
         confirmText: 'OK',
-        tone: 'primary'
+        tone: 'danger'
       });
     }
   });

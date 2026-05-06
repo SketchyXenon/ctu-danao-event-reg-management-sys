@@ -281,7 +281,7 @@ try {
 
     <!-- Alert -->
     <?php if ($msg): ?>
-      <div class="alert alert-<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Success' : 'Notice' ?>" data-erms-notice-message="<?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+      <div class="alert alert-<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Registrations updated' : 'Registration notice' ?>" data-erms-notice-message="<?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
         <?php if ($msg_type === 'success'): ?>
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         <?php else: ?>
@@ -480,7 +480,9 @@ try {
                   <input type="hidden" name="action" value="waitlist_leave">
                   <input type="hidden" name="event_id" value="<?= $wl['event_id'] ?>">
                   <button type="submit" class="btn btn-ghost btn-sm js-confirm-submit"
-                          data-confirm="<?= htmlspecialchars('Leave the waitlist for \'' . $wl['title'] . '\'?', ENT_QUOTES) ?>">
+                          data-confirm="<?= htmlspecialchars('Leave the waitlist for \'' . $wl['title'] . '\'?', ENT_QUOTES) ?>"
+                          data-confirm-title="Leave waitlist"
+                          data-confirm-subtext="This will remove your spot in the queue for this event.">
                     <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     Leave
                   </button>
@@ -533,4 +535,3 @@ try {
 <?php echo session_timeout_warning_html('.'); ?>
 </body>
 </html>
-

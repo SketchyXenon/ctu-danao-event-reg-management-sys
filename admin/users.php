@@ -216,7 +216,7 @@ try {
 <div class="page-content">
 
 <?php if ($msg): ?>
-  <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Success' : 'Notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+  <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Users updated' : 'User notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <?= $msg_type === 'success'
         ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
@@ -491,7 +491,7 @@ try {
 
                 <!-- Toggle status -->
                 <form method="POST" class="form-inline user-action-form"
-                      <?= $isSelf ? '' : 'data-confirm="' . htmlspecialchars(($u['is_active'] ? 'Deactivate' : 'Activate') . ' ' . $u['full_name'] . '?', ENT_QUOTES) . '"' ?>>
+                      <?= $isSelf ? '' : 'data-confirm="' . htmlspecialchars(($u['is_active'] ? 'Deactivate' : 'Activate') . ' ' . $u['full_name'] . '?', ENT_QUOTES) . '" data-confirm-title="Review account action" data-confirm-subtext="This will update the selected account immediately."' ?>>
                   <?= csrf_token_field() ?>
                   <input type="hidden" name="action"  value="toggle_status">
                   <input type="hidden" name="user_id" value="<?= (int)$u['user_id'] ?>">
@@ -505,7 +505,9 @@ try {
                 <!-- Delete -->
                 <?php if (!$isSelf): ?>
                   <form method="POST" class="form-inline user-action-form"
-                        data-confirm="<?= htmlspecialchars('Delete ' . $u['full_name'] . ' permanently? This action cannot be undone and all access for this account will be removed.', ENT_QUOTES) ?>">
+                        data-confirm="<?= htmlspecialchars('Delete ' . $u['full_name'] . ' permanently? This action cannot be undone and all access for this account will be removed.', ENT_QUOTES) ?>"
+                        data-confirm-title="Delete account"
+                        data-confirm-subtext="This will permanently remove the account and revoke access.">
                     <?= csrf_token_field() ?>
                     <input type="hidden" name="action"  value="delete">
                     <input type="hidden" name="user_id" value="<?= (int)$u['user_id'] ?>">

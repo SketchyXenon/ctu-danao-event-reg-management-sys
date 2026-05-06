@@ -7,6 +7,7 @@ require_once __DIR__ . '/../backend/csrf_helper.php';
 require_once __DIR__ . '/../backend/paginate.php';
 require_once __DIR__ . '/../backend/email_helper.php';
 require_once __DIR__ . '/../backend/student_academic_helper.php';
+require_once __DIR__ . '/../backend/avatar_helper.php';
 organizer_only();
 if (!org_db_ready($pdo)) org_migration_error();
 
@@ -99,6 +100,27 @@ $search   = trim($_GET['q'] ?? '');
 $status_f = $_GET['status'] ?? 'all';
 $event_f  = (int)($_GET['event_id'] ?? 0);
 $page     = max(1, (int)($_GET['page'] ?? 1));
+$search_like   = $search !== '' ? '%' . $search . '%' : '';
+$search_prefix = $search !== '' ? $search . '%' : '';
+$dept_matches  = [];
+$prog_matches   = [];
+
+if ($search !== '') {
+    foreach (student_department_options() as $dept_code => $dept_label) {
+        if (stripos($dept_code, $search) !== false || stripos($dept_label, $search) !== false) {
+            $dept_matches[] = $dept_code;
+        }
+
+        foreach (student_program_options($dept_code) as $prog_code => $prog_label) {
+            if (stripos($prog_code, $search) !== false || stripos($prog_label, $search) !== false) {
+                $prog_matches[] = $prog_code;
+            }
+        }
+    }
+
+    $dept_matches = array_values(array_unique($dept_matches));
+    $prog_matches  = array_values(array_unique($prog_matches));
+}
 
 $regs = $my_events = [];
 $total = 0;
@@ -108,13 +130,86 @@ $stat_total = $stat_confirmed = $stat_pending = $stat_cancelled = 0;
 try {
     $where  = ['e.created_by = ?'];
     $params = [$org_id];
-    if ($search)             { $where[] = '(u.full_name LIKE ? OR u.email LIKE ? OR e.title LIKE ?)'; $params[] = "%$search%"; $params[] = "%$search%"; $params[] = "%$search%"; }
+    $search_order_sql = 'r.registered_at DESC';
+
+    if ($search !== '') {
+        $search_clauses = [
+            'u.full_name LIKE ?',
+            'u.email LIKE ?',
+            'u.student_id LIKE ?',
+            'e.title LIKE ?',
+            'u.department LIKE ?',
+            'u.program LIKE ?',
+        ];
+        $params = array_merge($params, [
+            $search_like,
+            $search_like,
+            $search_like,
+            $search_like,
+            $search_like,
+            $search_like,
+        ]);
+
+        if ($dept_matches) {
+            $search_clauses[] = 'u.department IN (' . implode(',', array_fill(0, count($dept_matches), '?')) . ')';
+            $params = array_merge($params, $dept_matches);
+        }
+
+        if ($prog_matches) {
+            $search_clauses[] = 'u.program IN (' . implode(',', array_fill(0, count($prog_matches), '?')) . ')';
+            $params = array_merge($params, $prog_matches);
+        }
+
+        $where[] = '(' . implode(' OR ', $search_clauses) . ')';
+
+        $rank_parts = [
+            'CASE WHEN u.full_name = ? THEN 1000 ELSE 0 END',
+            'CASE WHEN u.email = ? THEN 900 ELSE 0 END',
+            'CASE WHEN u.student_id = ? THEN 850 ELSE 0 END',
+            'CASE WHEN e.title = ? THEN 700 ELSE 0 END',
+            'CASE WHEN u.full_name LIKE ? THEN 450 ELSE 0 END',
+            'CASE WHEN u.email LIKE ? THEN 350 ELSE 0 END',
+            'CASE WHEN u.student_id LIKE ? THEN 300 ELSE 0 END',
+            'CASE WHEN e.title LIKE ? THEN 250 ELSE 0 END',
+            'CASE WHEN u.department LIKE ? THEN 180 ELSE 0 END',
+            'CASE WHEN u.program LIKE ? THEN 170 ELSE 0 END',
+        ];
+        $order_params = [
+            $search,
+            $search,
+            $search,
+            $search,
+            $search_prefix,
+            $search_prefix,
+            $search_prefix,
+            $search_prefix,
+            $search_like,
+            $search_like,
+        ];
+
+        if ($dept_matches) {
+            $rank_parts[] = 'CASE WHEN u.department IN (' . implode(',', array_fill(0, count($dept_matches), '?')) . ') THEN 140 ELSE 0 END';
+            $order_params = array_merge($order_params, $dept_matches);
+        }
+
+        if ($prog_matches) {
+            $rank_parts[] = 'CASE WHEN u.program IN (' . implode(',', array_fill(0, count($prog_matches), '?')) . ') THEN 130 ELSE 0 END';
+            $order_params = array_merge($order_params, $prog_matches);
+        }
+
+        $search_order_sql = '(' . implode(' + ', $rank_parts) . ') DESC, r.registered_at DESC';
+    }
     if ($status_f !== 'all') { $where[] = 'r.status=?';   $params[] = $status_f; }
     if ($event_f > 0)        { $where[] = 'r.event_id=?'; $params[] = $event_f; }
     $ws = 'WHERE '.implode(' AND ', $where);
+    $count_params = $params;
+    $query_params = $params;
+    if ($search !== '') {
+        $query_params = array_merge($query_params, $order_params ?? []);
+    }
 
     $cnt = $pdo->prepare("SELECT COUNT(*) FROM registrations r JOIN users u ON u.user_id=r.user_id JOIN events e ON e.event_id=r.event_id $ws");
-    $cnt->execute($params);
+    $cnt->execute($count_params);
     $total = (int)$cnt->fetchColumn();
     $pg    = paginate($total, 20, $page);
 
@@ -125,10 +220,10 @@ try {
          FROM registrations r
          JOIN users  u ON u.user_id  = r.user_id
          JOIN events e ON e.event_id = r.event_id
-         $ws ORDER BY r.registered_at DESC
+         $ws ORDER BY $search_order_sql
          LIMIT {$pg['per_page']} OFFSET {$pg['offset']}"
     );
-    $q->execute($params);
+    $q->execute($query_params);
     $regs = $q->fetchAll(PDO::FETCH_ASSOC);
 
     $me = $pdo->prepare("SELECT event_id, title FROM events WHERE created_by=? ORDER BY date_time DESC");
@@ -161,8 +256,8 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Registrations | ERMS Organizer</title>
   <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
-  <link rel="stylesheet" href="../assets/css/global.css">
-  <link rel="stylesheet" href="../assets/css/organizer.css">
+  <link rel="stylesheet" href="../assets/css/global.css?v=<?= filemtime(__DIR__ . '/../assets/css/global.css') ?>">
+  <link rel="stylesheet" href="../assets/css/organizer.css?v=<?= filemtime(__DIR__ . '/../assets/css/organizer.css') ?>">
 </head>
 <body class="has-org-sidebar">
 <?php include 'partials/sidebar.php'; ?>
@@ -228,7 +323,7 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
         <form method="GET" class="org-header-filter">
           <div class="org-search">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search students, events…">
+            <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search name, email, event, department…">
           </div>
           <?php if (!empty($my_events)): ?>
           <select name="event_id" class="org-select" data-org-auto-submit>
@@ -256,18 +351,29 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
 
       <div class="org-table-wrap">
         <table class="org-table">
+          <colgroup>
+            <col style="width: 280px">
+            <col style="width: 165px">
+            <col style="width: 190px">
+            <col>
+            <col style="width: 130px">
+            <col style="width: 95px">
+            <col style="width: 260px">
+          </colgroup>
           <thead>
             <tr>
-              <th>Student</th>
+              <th class="th-student">Student</th>
+              <th class="th-dept">Department</th>
+              <th class="th-program">Program</th>
               <th>Event</th>
-              <th>Registered</th>
-              <th>Status</th>
+              <th class="th-registered">Registered</th>
+              <th class="th-status">Status</th>
               <th class="th-actions-md">Quick Actions</th>
             </tr>
           </thead>
           <tbody>
             <?php if (empty($regs)): ?>
-              <tr><td colspan="5">
+              <tr><td colspan="7">
                 <div class="org-empty">
                   <div class="org-empty-title">No registrations found</div>
                   <div class="org-empty-desc"><?= $is_filtered ? 'Try adjusting your search or filters.' : 'Registrations for your events will appear here.' ?></div>
@@ -276,22 +382,31 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
             <?php else: foreach ($regs as $r): ?>
               <tr id="reg-row-<?= $r['registration_id'] ?>">
                 <td>
-                  <div class="org-student-name"><?= htmlspecialchars($r['full_name']) ?></div>
-                  <div class="org-student-email"><?= htmlspecialchars($r['email']) ?></div>
-                  <?php if ($r['student_id']): ?>
-                    <div class="org-student-id">ID: <?= htmlspecialchars($r['student_id']) ?></div>
-                  <?php endif; ?>
-                  <?php $dept_label = student_department_label((string) ($r['department'] ?? '')); ?>
-                  <?php $prog_label = student_program_label((string) ($r['department'] ?? ''), (string) ($r['program'] ?? '')); ?>
-                  <div class="org-student-meta">Department: <?= htmlspecialchars($dept_label ?: 'Not set') ?></div>
-                  <div class="org-student-meta">Program: <?= htmlspecialchars($prog_label ?: 'Not set') ?></div>
+                  <div class="r-student">
+                    <div class="av-circle r-student__avatar"><?= avatar_img((int)$r['user_id'], 36, $r['full_name']) ?></div>
+                    <div class="r-student__body">
+                      <div class="org-student-name" title="<?= htmlspecialchars($r['full_name'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($r['full_name']) ?></div>
+                      <div class="org-student-email" title="<?= htmlspecialchars($r['email'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($r['email']) ?></div>
+                      <?php if ($r['student_id']): ?>
+                        <div class="org-student-id" title="Student ID: <?= htmlspecialchars($r['student_id'], ENT_QUOTES, 'UTF-8') ?>">ID: <?= htmlspecialchars($r['student_id']) ?></div>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                </td>
+                <?php $dept_label = student_department_label((string) ($r['department'] ?? '')); ?>
+                <?php $prog_label = student_program_label((string) ($r['department'] ?? ''), (string) ($r['program'] ?? '')); ?>
+                <td>
+                  <div class="org-academic-cell" title="<?= htmlspecialchars($dept_label ?: 'Not set', ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($dept_label ?: 'Not set') ?></div>
+                </td>
+                <td>
+                  <div class="org-academic-cell" title="<?= htmlspecialchars($prog_label ?: 'Not set', ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($prog_label ?: 'Not set') ?></div>
                 </td>
                 <td>
                   <div class="org-reg-event"><?= htmlspecialchars($r['event_title']) ?></div>
                   <div class="org-reg-date"><?= date('M j, Y g:i A', strtotime($r['event_date'])) ?></div>
                 </td>
-                <td class="org-cell-sm org-nowrap"><?= date('M j, Y', strtotime($r['registered_at'])) ?></td>
-                <td>
+                <td class="org-cell-sm org-nowrap th-registered"><?= date('M j, Y', strtotime($r['registered_at'])) ?></td>
+                <td class="th-status">
                   <span class="org-badge org-badge--<?= $r['status'] ?>" id="badge-<?= $r['registration_id'] ?>">
                     <?= ucfirst($r['status']) ?>
                   </span>

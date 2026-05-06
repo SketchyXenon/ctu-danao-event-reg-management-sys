@@ -299,7 +299,11 @@ $org_avatar_lg = avatar_img($org_id, 72, $user['full_name']);
           </div>
         </div>
         <div class="org-card-body">
-          <form method="POST" id="orgProfileInfoForm" data-org-confirm="Save these profile changes now? You can only update profile information once every 7 days.">
+          <form method="POST"
+                id="orgProfileInfoForm"
+                data-org-confirm="Save these profile changes now?"
+                data-org-confirm-title="Save profile updates"
+                data-org-confirm-subtext="This will update your name or department and keep your email address locked. Changes are limited to once every 7 days.">
             <?= csrf_token_field() ?>
             <input type="hidden" name="action" value="update_info">
             <div class="org-modal-2col">
@@ -326,14 +330,16 @@ $org_avatar_lg = avatar_img($org_id, 72, $user['full_name']);
                       </svg>
                     </button>
                   </label>
-                  <select name="department" class="org-input<?= !$profile_info_cooldown_state['allowed'] ? ' is-readonly' : '' ?>" <?= !$profile_info_cooldown_state['allowed'] ? 'disabled aria-disabled="true"' : '' ?> required>
-                    <option value="">Select department</option>
-                    <?php foreach (student_department_options() as $dept_code => $dept_label): ?>
-                      <option value="<?= htmlspecialchars($dept_code) ?>" <?= (string) ($user['department'] ?? '') === $dept_code ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($dept_label) ?>
-                      </option>
-                    <?php endforeach; ?>
-                  </select>
+                  <div class="org-select-wrap<?= !$profile_info_cooldown_state['allowed'] ? ' is-readonly' : '' ?>">
+                    <select name="department" class="org-input" <?= !$profile_info_cooldown_state['allowed'] ? 'disabled aria-disabled="true"' : '' ?> required>
+                      <option value="">Select department</option>
+                      <?php foreach (student_department_options() as $dept_code => $dept_label): ?>
+                        <option value="<?= htmlspecialchars($dept_code) ?>" <?= (string) ($user['department'] ?? '') === $dept_code ? 'selected' : '' ?>>
+                          <?= htmlspecialchars($dept_label) ?>
+                        </option>
+                      <?php endforeach; ?>
+                    </select>
+                  </div>
                   <?php if (!$profile_info_cooldown_state['allowed']): ?>
                     <input type="hidden" name="department" value="<?= htmlspecialchars((string) ($user['department'] ?? '')) ?>">
                   <?php endif; ?>
@@ -379,7 +385,10 @@ $org_avatar_lg = avatar_img($org_id, 72, $user['full_name']);
           </div>
         </div>
         <div class="org-card-body">
-          <form method="POST" data-org-confirm="Update your password now? You can only change it again once every 7 days.">
+          <form method="POST"
+                data-org-confirm="Update your password now?"
+                data-org-confirm-title="Change password"
+                data-org-confirm-subtext="Enter your current password and choose a new one. Password changes are limited to once every 7 days.">
             <?= csrf_token_field() ?>
             <input type="hidden" name="action" value="change_password">
 

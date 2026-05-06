@@ -13,10 +13,12 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', async function (e) {
       e.preventDefault();
       var message = btn.getAttribute('data-confirm') || 'Are you sure?';
+      var title = btn.getAttribute('data-confirm-title') || 'Review registration change';
+      var subtext = btn.getAttribute('data-confirm-subtext') || 'This will update your registration immediately.';
       var ok = await window.ermsConfirm({
-        title: 'Confirm action',
+        title: title,
         message: message,
-        subtext: 'Please confirm before continuing.',
+        subtext: subtext,
         confirmText: 'Continue',
         cancelText: 'Cancel',
         tone: 'danger'

@@ -274,7 +274,7 @@ $cancel_url = ($role === 'organizer') ? 'login?mode=organizer' : 'login';
     </p>
 
     <?php if ($error): ?>
-      <div class="alert-err" data-erms-notice data-erms-notice-title="Verification Error" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary"><?= htmlspecialchars($error) ?></div>
+      <div class="alert-err" data-erms-notice data-erms-notice-title="Verification failed" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
     <form method="POST" id="v2faForm" novalidate>
@@ -308,4 +308,3 @@ $cancel_url = ($role === 'organizer') ? 'login?mode=organizer' : 'login';
 <script src="assets/js/verify-2fa.js" <?= csp_nonce_attr() ?>></script>
 </body>
 </html>
-

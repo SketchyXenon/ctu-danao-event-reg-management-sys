@@ -31,9 +31,9 @@
   document.querySelectorAll('.passkey-delete-btn').forEach(function (btn) {
     btn.addEventListener('click', async function () {
       var ok = await window.ermsConfirm({
-        title: 'Remove passkey?',
-        message: 'Remove this passkey?',
-        subtext: 'You will need to register a new passkey to sign in with it again.',
+        title: 'Remove passkey',
+        message: 'Remove this passkey from your account?',
+        subtext: 'You will need to register another passkey to use passkey sign-in again.',
         confirmText: 'Remove',
         cancelText: 'Keep',
         tone: 'danger'
@@ -59,11 +59,11 @@
         window.location.reload();
       } catch (err) {
         await window.ermsAlert({
-          title: 'Passkey error',
-          message: err.message || 'Could not remove passkey.',
+          title: 'Passkey removal failed',
+          message: err.message || 'We could not remove this passkey.',
           subtext: 'Please try again.',
           confirmText: 'OK',
-          tone: 'primary'
+          tone: 'danger'
         });
       } finally {
         btn.disabled = false;

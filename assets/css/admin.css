@@ -970,7 +970,7 @@ body.has-sidebar textarea.form-control {
   inset: 0;
   background: rgba(5, 7, 12, 0.82);
   backdrop-filter: blur(5px);
-  z-index: 300;
+  z-index: 10001;
   align-items: center;
   justify-content: center;
 }

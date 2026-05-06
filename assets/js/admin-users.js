@@ -119,10 +119,12 @@
 
       e.preventDefault();
       var message = form.getAttribute('data-confirm') || 'Are you sure?';
+      var title = form.getAttribute('data-confirm-title') || 'Review account action';
+      var subtext = form.getAttribute('data-confirm-subtext') || 'This will update the selected account immediately.';
       var ok = await window.ermsConfirm({
-        title: 'Confirm action',
+        title: title,
         message: message,
-        subtext: 'Please review before submitting.',
+        subtext: subtext,
         confirmText: 'Continue',
         cancelText: 'Cancel',
         tone: 'danger'

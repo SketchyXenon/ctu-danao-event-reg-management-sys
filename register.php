@@ -369,7 +369,7 @@ endif;
 
       <!-- HIBP breach warning (shown on page load after successful register if hibp_warning was set) -->
       <?php if (isset($_SESSION['hibp_warning'])): ?>
-        <div class="alert alert-warning" data-erms-notice data-erms-notice-title="Password Notice" data-erms-notice-message="<?= htmlspecialchars(strip_tags($_SESSION['hibp_warning']), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+        <div class="alert alert-warning" data-erms-notice data-erms-notice-title="Password risk warning" data-erms-notice-message="<?= htmlspecialchars(strip_tags($_SESSION['hibp_warning']), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           <div><?= htmlspecialchars($_SESSION['hibp_warning']) ?></div>
         </div>
@@ -378,7 +378,7 @@ endif;
 
       <!-- Rate-limit banner -->
       <?php if (isset($field_errors['_ratelimit'])): ?>
-        <div class="alert alert-error" data-erms-notice data-erms-notice-title="Registration Notice" data-erms-notice-message="<?= htmlspecialchars($field_errors['_ratelimit'], ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+        <div class="alert alert-error" data-erms-notice data-erms-notice-title="Registration limited" data-erms-notice-message="<?= htmlspecialchars($field_errors['_ratelimit'], ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           <div><?= htmlspecialchars($field_errors['_ratelimit']) ?></div>
         </div>
@@ -388,7 +388,7 @@ endif;
       <?php $display_errors = array_diff_key($field_errors, ['_ratelimit' => '']); ?>
       <?php if (!empty($display_errors)): ?>
         <?php $ec = count($display_errors); ?>
-        <div class="alert-summary" data-erms-notice data-erms-notice-title="Registration Errors" data-erms-notice-message="<?= $ec === 1 ? 'Please fix 1 issue below before continuing.' : "Please fix {$ec} issues below before continuing." ?>" data-erms-notice-tone="primary">
+        <div class="alert-summary" data-erms-notice data-erms-notice-title="Registration needs attention" data-erms-notice-message="<?= $ec === 1 ? 'Please fix 1 issue below before continuing.' : "Please fix {$ec} issues below before continuing." ?>" data-erms-notice-tone="primary">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           <div>
             <?= $ec === 1 ? 'Please fix 1 issue' : "Please fix {$ec} issues" ?> below before continuing.

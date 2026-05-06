@@ -50,6 +50,12 @@
   var confirmLastFocus = null;
   var confirmToken = 0;
 
+  function hidePageLoader() {
+    if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+      window.ermsPageLoader.hide();
+    }
+  }
+
   function ensureConfirmModal() {
     if (confirmModal) return confirmModal;
 
@@ -62,7 +68,7 @@
         '<div class="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">' +
           '<div class="modal-header">' +
             '<div>' +
-              '<div class="modal-title" id="confirmModalTitle">Confirm action</div>' +
+              '<div class="modal-title" id="confirmModalTitle">Review action</div>' +
               '<div class="modal-sub" id="confirmModalSub">Please review before continuing.</div>' +
             '</div>' +
             '<button type="button" class="modal-close" data-confirm-dismiss aria-label="Close confirmation">✕</button>' +
@@ -107,6 +113,8 @@
 
   function resolveConfirm(result) {
     if (!confirmModal) return;
+    hidePageLoader();
+    window.setTimeout(hidePageLoader, 0);
     if (confirmResolver) {
       var done = confirmResolver;
       confirmResolver = null;
@@ -134,9 +142,9 @@
     }
 
     return {
-      title: cfg.title || 'Confirm action',
+      title: cfg.title || 'Review action',
       message: cfg.message || 'Are you sure?',
-      subtext: cfg.subtext || 'This action may not be reversible.',
+      subtext: cfg.subtext || 'Please review before continuing.',
       confirmText: cfg.confirmText || 'Confirm',
       cancelText: cfg.cancelText || 'Cancel',
       tone: cfg.tone || 'danger',
@@ -161,6 +169,18 @@
     };
   }
 
+  function inferNoticeTone(title, message, explicitTone) {
+    var tone = explicitTone || 'primary';
+    if (tone !== 'primary') return tone;
+
+    var text = (String(title || '') + ' ' + String(message || '')).toLowerCase();
+    if (/(error|failed|failure|invalid|expired|locked|deactivated|denied|cannot|unable|failed)/.test(text)) {
+      return 'danger';
+    }
+
+    return tone;
+  }
+
   window.ermsConfirm = function (input) {
     var modal = ensureConfirmModal();
     var cfg = buildConfirmConfig(input);
@@ -181,6 +201,7 @@
     confirmToken += 1;
     var token = confirmToken;
     confirmLastFocus = document.activeElement;
+    hidePageLoader();
 
     title.textContent = cfg.title;
     sub.textContent = cfg.subtext;
@@ -223,12 +244,19 @@
 
   function readNoticeConfig(el) {
     if (!el) return null;
+    var rawTitle = el.getAttribute('data-erms-notice-title') || 'Notice';
+    var message = el.getAttribute('data-erms-notice-message') || el.textContent.trim() || 'Something happened.';
+    var tone = inferNoticeTone(rawTitle, message, el.getAttribute('data-erms-notice-tone'));
+    var title = rawTitle;
+    if (rawTitle === 'Notice') {
+      title = tone === 'danger' ? 'Error' : 'Information';
+    }
     return {
-      title: el.getAttribute('data-erms-notice-title') || 'Notice',
-      message: el.getAttribute('data-erms-notice-message') || el.textContent.trim() || 'Something happened.',
+      title: title,
+      message: message,
       subtext: el.getAttribute('data-erms-notice-subtext') || '',
       confirmText: el.getAttribute('data-erms-notice-confirm') || 'OK',
-      tone: el.getAttribute('data-erms-notice-tone') || 'primary'
+      tone: tone
     };
   }
 
@@ -244,7 +272,11 @@
         if (el.style) el.style.display = 'none';
         var cfg = readNoticeConfig(el);
         if (!cfg) return;
-        return window.ermsAlert(cfg);
+        hidePageLoader();
+        return window.ermsAlert(cfg).then(function () {
+          hidePageLoader();
+          window.setTimeout(hidePageLoader, 0);
+        });
       });
     });
   }
@@ -265,10 +297,12 @@
     event.preventDefault();
 
     var message = form.getAttribute('data-confirm-form') || 'Are you sure?';
+    var title = form.getAttribute('data-confirm-title') || 'Review submission';
+    var subtext = form.getAttribute('data-confirm-subtext') || 'Please review the form before sending it.';
     window.ermsConfirm({
-      title: 'Confirm submission',
+      title: title,
       message: message,
-      subtext: 'Please verify this form before sending it.',
+      subtext: subtext,
       confirmText: 'Submit',
       cancelText: 'Cancel',
       tone: 'danger'
@@ -404,12 +438,20 @@
    ----------------------------------------------------------- */
 function openModal(id) {
   const el = document.getElementById(id);
-  if (el) el.classList.add("open");
+  if (!el) return;
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
+  el.classList.add("open");
 }
 
 function closeModal(id) {
   const el = document.getElementById(id);
-  if (el) el.classList.remove("open");
+  if (!el) return;
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
+  el.classList.remove("open");
 }
 
 document.querySelectorAll(".modal-overlay").forEach(function (overlay) {

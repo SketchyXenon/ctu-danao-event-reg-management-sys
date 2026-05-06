@@ -358,7 +358,10 @@ $is_filtered = $search || $status_f !== 'all' || $cat_f;
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                   </button>
                   <?php $ev_del_msg = "Delete '{$ev['title']}'?\nAll registrations will also be removed."; ?>
-                  <form method="POST" class="d-inline" data-org-confirm="<?= htmlspecialchars($ev_del_msg, ENT_QUOTES) ?>">
+                  <form method="POST" class="d-inline"
+                        data-org-confirm="<?= htmlspecialchars($ev_del_msg, ENT_QUOTES) ?>"
+                        data-org-confirm-title="Delete event"
+                        data-org-confirm-subtext="This will remove the event and every registration attached to it.">
                     <?= csrf_token_field() ?>
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="event_id" value="<?= (int)$ev['event_id'] ?>">

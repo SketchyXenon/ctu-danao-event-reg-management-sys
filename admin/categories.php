@@ -156,7 +156,7 @@ $accent_colors = ['#4a7ab5','#c9a84c','#4e9b72','#c45c5c','#9b7bc4','#4ab5a8'];
 <div class="page-content">
 
 <?php if ($msg): ?>
-<div class="c-alert c-alert--<?= $msg_type ?>" data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Success' : 'Notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+<div class="c-alert c-alert--<?= $msg_type ?>" data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Categories updated' : 'Category notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <?php if ($msg_type === 'success'): ?>
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>

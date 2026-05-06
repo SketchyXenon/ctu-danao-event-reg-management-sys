@@ -207,16 +207,40 @@ a.org-stat{text-decoration:none;cursor:pointer;display:block}
 
 /* ─── TABLE ───────────────────────────────────────────────── */
 .org-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.org-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.org-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.84rem;
+  min-width:980px;
+  table-layout:fixed;
+}
 .org-table thead th{
   background:var(--obg2);color:var(--ot3);font-family:var(--ofb);
   font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
   padding:10px 16px;text-align:left;border-bottom:1px solid var(--obdr);white-space:nowrap;
 }
-.org-table tbody td{padding:11px 16px;border-bottom:1px solid var(--obdr);color:var(--ot1);vertical-align:middle}
+.org-table tbody td{
+  padding:11px 16px;
+  border-bottom:1px solid var(--obdr);
+  color:var(--ot1);
+  vertical-align:top;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 .org-table tbody tr:last-child td{border-bottom:none}
 .org-table tbody tr:hover td{background:var(--obgh);transition:background .12s}
 .org-table .org-event-title,.org-table .org-event-meta{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-table tbody td:nth-child(1){width:280px}
+.org-table tbody td:nth-child(2){width:165px}
+.org-table tbody td:nth-child(3){width:190px}
+.org-table tbody td:nth-child(4){width:auto}
+.org-table tbody td:nth-child(5){width:130px;white-space:nowrap}
+.org-table tbody td:nth-child(6){width:95px;white-space:nowrap}
+.org-table tbody td:nth-child(7){
+  width:260px;
+  white-space:normal;
+  overflow:visible;
+}
 
 /* ─── BUTTONS ─────────────────────────────────────────────── */
 .org-btn{
@@ -278,7 +302,7 @@ a.org-stat{text-decoration:none;cursor:pointer;display:block}
 /* ─── MODAL ───────────────────────────────────────────────── */
 .org-overlay{
   display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);
-  z-index:1000;align-items:center;justify-content:center;padding:20px;
+  z-index:10001;align-items:center;justify-content:center;padding:20px;
   backdrop-filter:blur(3px);
 }
 .org-overlay.open{display:flex}
@@ -434,8 +458,36 @@ a.org-stat{text-decoration:none;cursor:pointer;display:block}
   opacity:.92;
 }
 select.org-input{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%235c6478' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 12px center;background-size:11px;padding-right:34px;cursor:pointer;
+  appearance:none;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  background-image:none;
+  padding-right:34px;
+  cursor:pointer;
+}
+.org-select-wrap{
+  position:relative;
+  display:block;
+}
+.org-select-wrap::after{
+  content:"";
+  position:absolute;
+  right:12px;
+  top:50%;
+  width:0;
+  height:0;
+  border-left:6px solid transparent;
+  border-right:6px solid transparent;
+  border-top:7px solid var(--ot3);
+  transform:translateY(-20%);
+  pointer-events:none;
+  opacity:.9;
+}
+.org-select-wrap:focus-within::after{
+  border-top-color:var(--og);
+}
+.org-select-wrap.is-readonly::after{
+  opacity:.55;
 }
 textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
 .org-modal-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -597,6 +649,46 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
 .org-student-name{font-weight:500;color:var(--ot1)}
 .org-student-email{font-size:.72rem;color:var(--ot2);margin-top:1px}
 .org-student-id{font-size:.70rem;color:var(--ot3);margin-top:1px;font-family:var(--ofm)}
+.r-student{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.r-student__avatar{
+  width:36px;
+  height:36px;
+  min-width:36px;
+  border-radius:50%;
+  overflow:hidden;
+  flex-shrink:0;
+  box-shadow:0 0 0 1px rgba(249,168,37,.12);
+}
+.r-student__avatar img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+.r-student__body{min-width:0}
+.org-student-name,
+.org-student-email,
+.org-student-id{
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.org-academic-cell{
+  font-size:.78rem;
+  color:var(--ot2);
+  line-height:1.45;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
 .org-student-meta{
   display:flex;
   align-items:flex-start;
@@ -618,9 +710,25 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
 }
 .org-reg-event{font-size:.82rem;font-weight:500;color:var(--ot1)}
 .org-reg-date{font-size:.72rem;color:var(--ot2);margin-top:2px}
-.org-actions-cell{white-space:nowrap}
-.org-actions-cell .org-btn{display:inline-flex}
-.org-status-form{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.org-reg-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  white-space:normal;
+}
+.org-reg-actions .org-btn{
+  display:inline-flex;
+  flex:0 0 auto;
+}
+.org-status-form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* â”€â”€â”€ Registrations table widths â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.th-student   { width: 280px; }
+.th-dept      { width: 165px; }
+.th-program   { width: 190px; }
+.th-registered{ width: 130px; }
+.th-status    { width: 95px; }
 
 /* ─── RESPONSIVE ──────────────────────────────────────────── */
 @media(max-width:480px){.topbar-subtitle,.topbar-sub{display:none}.topbar-title{font-size:.95rem}}
@@ -636,7 +744,7 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
   .org-search--flex{flex:1 1 100%}
   .org-select{min-width:0;flex:1}
 }
-@media(max-width:700px){.org-table{min-width:560px}.org-table thead th,.org-table tbody td{padding:9px 12px;font-size:.8rem}}
+@media(max-width:700px){.org-table{min-width:900px}.org-table thead th,.org-table tbody td{padding:9px 12px;font-size:.8rem}}
 @media(max-width:480px){.org-pagination{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 14px}}
 @media(max-width:560px){
   .org-overlay{padding:0;align-items:flex-end}
@@ -653,7 +761,11 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
   .org-activity li{padding:8px 14px;gap:8px}.org-act-text{font-size:.79rem}.org-act-time{font-size:.68rem}
   .org-greeting__title{font-size:1.15rem}
 }
-@media(max-width:560px){.org-table .org-btn{padding:4px 8px;font-size:.74rem}}
+@media(max-width:560px){
+  .org-table .org-btn{padding:4px 8px;font-size:.74rem}
+  .org-reg-actions{gap:5px}
+  .org-reg-actions .org-btn{width:calc(50% - 3px);justify-content:center}
+}
 @media(max-width:1024px){.org-sidebar-overlay{cursor:pointer}}
 @media(max-width:480px){.org-format-grid{grid-template-columns:1fr}}
 
@@ -675,8 +787,8 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
 [data-theme="light"] body.has-org-sidebar .logout-btn{color:rgba(255,255,255,.7)}
 [data-theme="light"] body.has-org-sidebar .logout-btn:hover{background:rgba(196,92,92,.12);color:#ffcdd2}
 [data-theme="light"] .org-input{color:var(--text)}
-[data-theme="light"] select.org-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232e7d32' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")}
-[data-theme="light"] .org-select{color:var(--text);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232e7d32' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")}
+[data-theme="light"] select.org-input{background-image:none}
+[data-theme="light"] .org-select{color:var(--text);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%235c6478' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")}
 
 /* ============================================================
    FUNCTIONAL ADDITIONS — events, registrations, categories,
@@ -746,8 +858,6 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
 .org-btn--confirm:hover { background: rgba(56,142,60,.1); }
 
 /* ── Registration quick-actions cell ──────────────────────── */
-.org-reg-actions { white-space: nowrap; }
-.org-reg-actions .org-btn { margin-right: 3px; }
 
 /* ── Category count link ────────────────────────────────────  */
 .org-cat-count {
@@ -1466,3 +1576,4 @@ textarea.org-input{resize:vertical;min-height:88px;line-height:1.55}
     padding: 4px 7px;
   }
 }
+

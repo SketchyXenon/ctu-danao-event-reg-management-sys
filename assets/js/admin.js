@@ -67,6 +67,9 @@ document.querySelectorAll('.c-alert[data-auto-dismiss]').forEach(function (el) {
 function modalOpen(id) {
   var el = document.getElementById(id);
   if (!el) return;
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
   el.style.display = 'flex';
   requestAnimationFrame(function () { el.classList.add('c-overlay--open'); });
 }
@@ -74,6 +77,9 @@ function modalOpen(id) {
 function modalClose(id) {
   var el = document.getElementById(id);
   if (!el) return;
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
   el.classList.remove('c-overlay--open');
   el.addEventListener('transitionend', function done() {
     el.style.display = 'none';
@@ -130,10 +136,12 @@ document.querySelectorAll('[data-confirm]').forEach(function (btn) {
   btn.addEventListener('click', async function (e) {
     e.preventDefault();
     var message = btn.dataset.confirm || 'Are you sure?';
+    var title = btn.getAttribute('data-confirm-title') || 'Review delete';
+    var subtext = btn.getAttribute('data-confirm-subtext') || 'This action will take effect immediately and cannot be undone.';
     var ok = await window.ermsConfirm({
-      title: 'Confirm delete',
+      title: title,
       message: message,
-      subtext: 'This action cannot be undone.',
+      subtext: subtext,
       confirmText: 'Delete',
       cancelText: 'Cancel',
       tone: 'danger'

@@ -1,0 +1,73 @@
+# ============================================================
+#  assets/.htaccess
+#  Public static asset directory (CSS, JS, images, fonts).
+#
+#  Rules:
+#   - Directory listing is off.
+#   - PHP and other script-like files are blocked.
+#   - Only expected asset-related file types should live here.
+#   - MIME types and caching are set for performance.
+# ============================================================
+
+Options -Indexes -ExecCGI -MultiViews
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|php[0-9]?|phar|pl|py|cgi|sh|sql|log|bak|env|lock|md|txt|inc|htaccess|htpasswd)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|php[0-9]?|phar|pl|py|cgi|sh|sql|log|bak|env|lock|md|txt|inc|htaccess|htpasswd)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType text/css                        .css
+    AddType text/javascript                 .js
+    AddType application/javascript         .js
+    AddType application/json               .json
+    AddType image/svg+xml                  .svg
+    AddType image/x-icon                   .ico
+    AddType image/png                      .png
+    AddType image/webp                     .webp
+    AddType application/manifest+json      .webmanifest
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                  "access plus 1 week"
+    ExpiresByType text/javascript           "access plus 1 week"
+    ExpiresByType application/javascript    "access plus 1 week"
+    ExpiresByType image/png                 "access plus 1 month"
+    ExpiresByType image/webp                "access plus 1 month"
+    ExpiresByType image/svg+xml             "access plus 1 month"
+    ExpiresByType image/x-icon              "access plus 1 month"
+    ExpiresByType application/manifest+json "access plus 1 day"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|webp|svg|ico|woff2|woff|ttf)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <FilesMatch "\.webmanifest$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+ServerSignature Off

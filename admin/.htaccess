@@ -1,0 +1,42 @@
+# ============================================================
+#  admin/.htaccess
+#  Protects the admin panel directory.
+#
+#  Rules:
+#   - Directory listing is always off.
+#   - The partials/ sub-folder is PHP-include-only; block it.
+#   - All other .php files in this folder are valid pages and
+#     are protected at runtime by admin_only() in auth_guard.php.
+#   - Block common backup / temp file extensions.
+#   - Support extensionless URLs for admin pages.
+# ============================================================
+
+# Prevent directory listing
+Options -Indexes
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+RewriteEngine On
+
+# Keep partials inaccessible from the browser.
+RewriteRule ^partials/ - [F,L]
+
+# Canonicalize admin .php URLs to extensionless form.
+RewriteCond %{THE_REQUEST} \s/+admin/(.+?)\.php[\s?] [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteRule ^(.+?)\.php$ $1 [R=301,L]
+
+# Resolve extensionless admin pages to their PHP files.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$ $1.php [L]
+
+# Block sensitive / non-page file types
+<FilesMatch "\.(sql|log|sh|bak|env|json|lock|md|git|txt|inc)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Hide server info
+ServerSignature Off

@@ -1,0 +1,36 @@
+# ============================================================
+#  assets/css/.htaccess
+#  Only .css files should ever be served from this folder.
+# ============================================================
+
+Options -Indexes -ExecCGI -MultiViews
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.css$">
+        Require all granted
+    </FilesMatch>
+    <FilesMatch "^(?!.*\.css$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.css$">
+        Order allow,deny
+        Allow from all
+    </FilesMatch>
+    <FilesMatch "^(?!.*\.css$)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType text/css .css
+</IfModule>
+
+ServerSignature Off

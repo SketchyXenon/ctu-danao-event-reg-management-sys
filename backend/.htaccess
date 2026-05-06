@@ -1,0 +1,21 @@
+# ============================================================
+#  backend/.htaccess
+#  Blocks all direct browser access to backend helper files.
+#  These files are PHP includes only and should never be opened
+#  directly in a browser.
+# ============================================================
+
+# Map extensionless app-facing endpoints back to their PHP handlers.
+RewriteEngine On
+RewriteRule ^(extend_session|logout)$ $1.php [L]
+
+# Allow only extend_session.php and logout.php (called via JS/links).
+<FilesMatch "\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "^(extend_session|logout)\.php$">
+    Order allow,deny
+    Allow from all
+</FilesMatch>

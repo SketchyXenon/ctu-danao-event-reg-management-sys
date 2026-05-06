@@ -1,0 +1,158 @@
+# ============================================================
+#  .htaccess — Root-level Apache configuration
+#  Event Registration Management System
+#
+#  Place this file in the root of your web directory.
+# ============================================================
+
+Options -Indexes
+Options -MultiViews
+
+# Explicitly set the default directory index file
+DirectoryIndex index.php
+
+# ── Rewrite Base ──────────────────────────────────────────────
+# Required for shared hosting where the site lives in a subdirectory.
+# Comment out or adjust if your site is at the domain root.
+# Example: If your domain serves from /public_html/ERMS/
+# uncomment and set: RewriteBase /ERMS
+#
+# InfinityFree: if URLs show the full server path, set this:
+# RewriteBase /home/vol5_5/infinityfree.com/if0_41360490/htdocs
+#
+# However, that's unusual. More likely, your domain's document
+# root is already that path, so RewriteBase should be '/'
+# Uncomment the correct line below:
+RewriteBase /
+
+# ── Force HTTPS ─────────────────────────────────────────────
+# Uncomment these lines AFTER your SSL certificate is active.
+# If you uncomment this without a valid SSL cert, your site
+# will be inaccessible.
+#
+RewriteEngine On
+
+# Let DirectoryIndex handle root; don't rewrite it here
+# (causes rewrite engine re-processing issues)
+
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ── Block direct access to sensitive directories ─────────────
+# Prevents browsing backend/, db/, and diagram/ folders directly.
+
+# Block access to backend PHP helpers, but allow the two public
+# session endpoints (extend_session and logout) to be reachable.
+RewriteRule ^backend/(?!extend_session(?:\.php)?$|logout(?:\.php)?$) - [F,L]
+
+# ── Canonical URL rewrites (extensionless prettify) ──────────
+# Redirect /file.php → /file (except for allowed backend endpoints)
+RewriteCond %{THE_REQUEST} \s/+backend/(extend_session|logout)\.php[\s?] [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteRule ^backend/(extend_session|logout)\.php$ backend/$1 [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
+RewriteCond %{REQUEST_URI} !^/backend/(extend_session|logout)(?:\.php)?$ [NC]
+RewriteCond %{REQUEST_URI} !^/index(?:\.php)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteRule ^(.+?)\.php$ $1 [R=301,L]
+
+# Serve extensionless requests from their matching PHP files.
+# Uses DOCUMENT_ROOT/$1.php so the query string (e.g. ?mode=organizer)
+# is never appended to the filename check — fixes 500 on InfinityFree.
+RewriteCond %{REQUEST_URI} !^/backend/ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^([^?]+?)/?$ $1.php [L,QSA]
+
+# Allow extensionless access to the public backend session endpoints.
+RewriteRule ^backend/(extend_session|logout)$ backend/$1.php [L]
+
+# ── Block access to raw SQL files ────────────────────────────
+<FilesMatch "\.(sql|log|sh|bak|env|json|lock|md|git)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ── Block access to config.php directly ──────────────────────
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# ── Prevent directory listing ─────────────────────────────────
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# ── Hide server info ──────────────────────────────────────────
+ServerSignature Off
+
+# ── PHP error display: off in production ─────────────────────
+# Errors are written to the server error log, never shown to
+# users. Change display_errors to On temporarily if you need
+# to diagnose a 500 — then set it back to Off before going live.
+php_flag  display_errors      Off
+php_flag  log_errors          On
+php_value error_reporting     E_ALL
+# Uncomment and set an absolute path if your host requires it:
+# php_value error_log  /home/yourusername/logs/php_errors.log
+
+# ── Friendly error pages ──────────────────────────────────────
+# Instead of a blank white screen, show a readable error page.
+# Create these files in your root if you want custom designs.
+ErrorDocument 500 /error.php
+ErrorDocument 403 /error.php
+ErrorDocument 404 /error.php
+
+# ── MIME types ────────────────────────────────────────────────
+# Explicitly set correct MIME types so mobile browsers never
+# refuse to apply CSS or execute JS due to type mismatch.
+<IfModule mod_mime.c>
+    AddType text/css                        .css
+    AddType text/javascript                 .js
+    AddType application/json               .json
+    AddType image/svg+xml                  .svg
+    AddType image/x-icon                   .ico
+    AddType image/png                      .png
+    AddType image/webp                     .webp
+    AddType application/manifest+json      .webmanifest
+</IfModule>
+
+# ── Static asset caching ──────────────────────────────────────
+# CSS/JS/images are safe to cache — mobile browsers that skip
+# caching re-download global.css (~115KB) on every page load
+# over slow connections, causing unstyled flash or missing styles.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                  "access plus 1 week"
+    ExpiresByType text/javascript           "access plus 1 week"
+    ExpiresByType application/javascript    "access plus 1 week"
+    ExpiresByType image/png                 "access plus 1 month"
+    ExpiresByType image/webp                "access plus 1 month"
+    ExpiresByType image/svg+xml             "access plus 1 month"
+    ExpiresByType image/x-icon             "access plus 1 month"
+    ExpiresByType application/manifest+json "access plus 1 day"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|webp|svg|ico|woff2|woff|ttf)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <FilesMatch "\.webmanifest$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+</IfModule>
+
+# ── Compression ───────────────────────────────────────────────
+# Compress CSS/JS before sending — shrinks global.css from
+# ~115KB to ~15KB on the wire. Critical for mobile on slow 4G.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>

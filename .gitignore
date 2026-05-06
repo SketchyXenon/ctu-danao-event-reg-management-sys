@@ -1,0 +1,139 @@
+# ============================================================
+#  .gitignore — ERMS Event Registration Management System
+#
+#  RULE OF THUMB:
+#    If it contains credentials, generated data, or local
+#    machine state — it belongs here, not in the repository.
+#
+#  Before first commit:
+#    1. Copy config.php.example → config.php
+#    2. Fill in your real DB credentials, keys, etc.
+#    3. config.php is ignored — it will never be committed
+# ============================================================
+
+
+# ── Credentials & environment ────────────────────────────────
+# config.php holds DB passwords, API keys, and secret tokens.
+# NEVER commit this file. Use config.php.example as the template.
+config.php
+.env
+.env.*
+*.env
+
+
+# ── Database dumps with live data ────────────────────────────
+# The db/ folder contains schema and migration files which ARE
+# committed. But any local dump, backup, or export should not be.
+*.sql.bak
+*.sql.gz
+*.dump
+db/*.export.sql
+
+# DO NOT add db/001_schema.sql etc. here — those are intentionally tracked.
+
+
+# ── PHP error & debug logs ───────────────────────────────────
+*.log
+error_log
+php_errorlog
+debug.log
+
+
+# ── Backup files left by editors ────────────────────────────
+*.bak
+*.orig
+login.php.bak
+
+
+# ── Composer dependencies ────────────────────────────────────
+# Regenerate with: composer install
+# composer.json IS committed; vendor/ is NOT.
+vendor/
+composer.lock
+
+
+# ── Node / npm (if ever added) ───────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log
+.pnpm-debug.log
+
+
+# ── User-uploaded files ──────────────────────────────────────
+# If you add file upload features later, exclude the uploads dir.
+assets/uploads/
+uploads/
+
+
+# ── OS-generated junk ────────────────────────────────────────
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+
+# ── IDE and editor files ─────────────────────────────────────
+# PhpStorm / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Vim / Neovim
+*.swp
+*.swo
+*.swn
+Session.vim
+.netrwhist
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+
+
+# ── XAMPP / local server artifacts ──────────────────────────
+# Apache access/error logs that may land in the project folder
+access.log
+access_log
+
+
+# ── Diagram / temporary files ────────────────────────────────
+# Keep the diagram/ folder's source files but exclude
+# any auto-generated or exported PDF/PNG outputs if added
+# (the ER_Diagram.pdf at root is intentionally excluded)
+ER_Diagram.pdf
+*.pdf
+diagram/*.pdf
+diagram/*.png
+
+
+# ── Test and coverage output ─────────────────────────────────
+/tests/output/
+/coverage/
+.phpunit.result.cache
+
+# SMTP test script — delete after use, never commit
+test-smtp.php

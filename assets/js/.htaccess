@@ -1,0 +1,37 @@
+# ============================================================
+#  assets/js/.htaccess
+#  Only .js files should ever be served from this folder.
+# ============================================================
+
+Options -Indexes -ExecCGI -MultiViews
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.js$">
+        Require all granted
+    </FilesMatch>
+    <FilesMatch "^(?!.*\.js$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.js$">
+        Order allow,deny
+        Allow from all
+    </FilesMatch>
+    <FilesMatch "^(?!.*\.js$)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType text/javascript        .js
+    AddType application/javascript .js
+</IfModule>
+
+ServerSignature Off

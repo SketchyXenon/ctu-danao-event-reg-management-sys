@@ -1,0 +1,251 @@
+<?php
+/**
+ * config.php.example — ERMS Configuration Template
+ *
+ * ENVIRONMENT & HOSTING SETUP
+ * ─────────────────────────────
+ * This file uses getenv() to read environment variables (set by your
+ * hosting control panel or server config). No .env or dotenv.php is
+ * required, making it compatible with InfinityFree and other hosts.
+ *
+ * SETUP
+ * ─────
+ * 1. Copy this file to config.php:
+ *       cp config.php.example config.php
+ *
+ * 2. Edit config.php directly OR set environment variables via your
+ *    hosting control panel (cPanel → PHP/Environment, or php.ini).
+ *
+ *    For InfinityFree: Set constants inline in config.php (see fallback
+ *    section near bottom) or define them via cPanel if available.
+ *
+ * 3. config.php is gitignored — never committed.
+ *
+ * DEPLOYMENT CHECKLIST
+ * ────────────────────
+ *  [ ] Copy config.php.example → config.php
+ *  [ ] Set DB_HOST, DB_NAME, DB_USER, DB_PASS for your host
+ *  [ ] APP_HTTPS = true once SSL active
+ *  [ ] SMTP settings for password reset emails
+ *  [ ] ADMIN_LOGIN_KEY — strong random string
+ *  [ ] ADMIN_REGISTER_KEY — set temporarily, clear after first admin
+ *  [ ] TURNSTILE keys from Cloudflare dashboard
+ *  [ ] PASSKEYS_ENABLED = false until feature deployed
+ */
+
+// ============================================================
+//  Helper: env() — Get config value with fallbacks
+// ============================================================
+/**
+ * Priority:
+ *   1. getenv() — system environment variables (from .env via server, or host)
+ *   2. $_ENV array (set by server config or runtime)
+ *   3. Already-defined constant (legacy compatibility)
+ *   4. Provided default
+ *
+ * Type casting:
+ *   "true" → true, "false" → false, "null" → null
+ *
+ * NOTE: If using a .env file, ensure your hosting/setup populates
+ *       environment variables via server config instead of requiring
+ *       dotenv.php (e.g., on InfinityFree, set via cPanel or use
+ *       php.ini auto_prepend_file, or rely on config.php's built-in
+ *       fallback defaults below).
+ */
+function env(string $key, $default = null) {
+    $value = getenv($key);
+    if ($value !== false) {
+        if (is_string($value)) {
+            $lower = strtolower($value);
+            if ($lower === 'true')  return true;
+            if ($lower === 'false') return false;
+            if ($lower === 'null')  return null;
+        }
+        return $value;
+    }
+    if (isset($_ENV[$key])) {
+        $value = $_ENV[$key];
+        if (is_string($value)) {
+            $lower = strtolower($value);
+            if ($lower === 'true')  return true;
+            if ($lower === 'false') return false;
+            if ($lower === 'null')  return null;
+        }
+        return $value;
+    }
+    if (defined($key)) {
+        return constant($key);
+    }
+    return $default;
+}
+
+// ============================================================
+//  APPLICATION
+// ============================================================
+
+// Environment: false = localhost (HTTP), true = production (HTTPS)
+if (!defined('APP_HTTPS')) {
+    define('APP_HTTPS', env('APP_HTTPS', false));
+}
+
+if (!defined('APP_NAME')) {
+    define('APP_NAME', env('APP_NAME', 'ERMS | CTU Danao'));
+}
+
+if (!defined('APP_BASE_URL')) {
+    define('APP_BASE_URL', env('APP_BASE_URL', 'http://localhost'));
+}
+
+// ============================================================
+//  DATABASE
+// ============================================================
+// Local XAMPP: host=localhost, user=root, pass=''
+// InfinityFree: use cPanel MySQL credentials
+if (!defined('DB_HOST')) {
+    define('DB_HOST', env('DB_HOST', 'localhost'));
+}
+if (!defined('DB_NAME')) {
+    define('DB_NAME', env('DB_NAME', 'event_registration_db'));
+}
+if (!defined('DB_USER')) {
+    define('DB_USER', env('DB_USER', 'root'));
+}
+if (!defined('DB_PASS')) {
+    define('DB_PASS', env('DB_PASS', ''));
+}
+if (!defined('DB_CHARSET')) {
+    define('DB_CHARSET', env('DB_CHARSET', 'utf8mb4'));
+}
+
+// ============================================================
+//  MAINTENANCE MODE
+// ============================================================
+if (!defined('MAINTENANCE_MODE')) {
+    define('MAINTENANCE_MODE', (int) env('MAINTENANCE_MODE', 0));
+}
+if (!defined('MAINTENANCE_MESSAGE')) {
+    define('MAINTENANCE_MESSAGE', env('MAINTENANCE_MESSAGE', 'We are performing scheduled upgrades to improve performance and security.'));
+}
+if (!defined('MAINTENANCE_ETA')) {
+    define('MAINTENANCE_ETA', env('MAINTENANCE_ETA', 'Coming Soon!'));
+}
+if (!defined('MAINTENANCE_ADMIN_BYPASS_KEY')) {
+    define('MAINTENANCE_ADMIN_BYPASS_KEY', env('MAINTENANCE_ADMIN_BYPASS_KEY', 'change-this-in-production'));
+}
+
+// ============================================================
+//  EMAIL
+// ============================================================
+// Methods: 'smtp' | 'resend' | 'php_mail' | 'none'
+if (!defined('MAIL_METHOD')) {
+    define('MAIL_METHOD', env('MAIL_METHOD', 'none'));
+}
+
+// ── SMTP ─────────────────────────────────────────────────────
+if (!defined('SMTP_HOST')) {
+    define('SMTP_HOST', env('SMTP_HOST', 'smtp.gmail.com'));
+}
+if (!defined('SMTP_PORT')) {
+    define('SMTP_PORT', (int) env('SMTP_PORT', 587));
+}
+if (!defined('SMTP_ENCRYPTION')) {
+    define('SMTP_ENCRYPTION', env('SMTP_ENCRYPTION', 'tls'));
+}
+if (!defined('SMTP_USER')) {
+    define('SMTP_USER', env('SMTP_USER', ''));
+}
+if (!defined('SMTP_PASS')) {
+    define('SMTP_PASS', env('SMTP_PASS', ''));
+}
+if (!defined('SMTP_FROM_NAME')) {
+    define('SMTP_FROM_NAME', env('SMTP_FROM_NAME', 'ERMS CTU Danao'));
+}
+if (!defined('SMTP_FROM_EMAIL')) {
+    define('SMTP_FROM_EMAIL', env('SMTP_FROM_EMAIL', ''));
+}
+
+// ── Resend API ───────────────────────────────────────────────
+if (!defined('RESEND_API_KEY')) {
+    define('RESEND_API_KEY', env('RESEND_API_KEY', ''));
+}
+if (!defined('MAIL_FROM_NAME')) {
+    define('MAIL_FROM_NAME', env('MAIL_FROM_NAME', 'ERMS CTU Danao'));
+}
+if (!defined('MAIL_FROM_ADDRESS')) {
+    define('MAIL_FROM_ADDRESS', env('MAIL_FROM_ADDRESS', ''));
+}
+if (!defined('RESEND_FROM')) {
+    define('RESEND_FROM', MAIL_FROM_NAME . ' <' . MAIL_FROM_ADDRESS . '>');
+}
+
+// ============================================================
+//  ADMIN PORTAL
+// ============================================================
+// Generate strong random keys (min 16 chars). Leave empty = disabled.
+if (!defined('ADMIN_LOGIN_KEY')) {
+    define('ADMIN_LOGIN_KEY', env('ADMIN_LOGIN_KEY', ''));
+}
+if (!defined('ADMIN_REGISTER_KEY')) {
+    define('ADMIN_REGISTER_KEY', env('ADMIN_REGISTER_KEY', ''));
+}
+
+// ============================================================
+//  CLOUDFLARE TURNSTILE
+// ============================================================
+// Get FREE keys: https://dash.cloudflare.com/turnstile
+// Localhost dummy keys always pass:
+//   Site:    1x00000000000000000000AA
+//   Secret:  1x0000000000000000000000000000000AA
+if (!defined('TURNSTILE_ENABLED')) {
+    define('TURNSTILE_ENABLED', env('TURNSTILE_ENABLED', false));
+}
+if (!defined('TURNSTILE_FAIL_OPEN')) {
+    define('TURNSTILE_FAIL_OPEN', env('TURNSTILE_FAIL_OPEN', false));
+}
+if (!defined('TURNSTILE_SITE_KEY')) {
+    define('TURNSTILE_SITE_KEY', env('TURNSTILE_SITE_KEY', '1x00000000000000000000AA'));
+}
+if (!defined('TURNSTILE_SECRET_KEY')) {
+    define('TURNSTILE_SECRET_KEY', env('TURNSTILE_SECRET_KEY', '1x0000000000000000000000000000000AA'));
+}
+
+// ============================================================
+//  GOOGLE OAUTH
+// ============================================================
+if (!defined('GOOGLE_CLIENT_ID')) {
+    define('GOOGLE_CLIENT_ID', env('GOOGLE_CLIENT_ID', ''));
+}
+if (!defined('GOOGLE_CLIENT_SECRET')) {
+    define('GOOGLE_CLIENT_SECRET', env('GOOGLE_CLIENT_SECRET', ''));
+}
+if (!defined('GOOGLE_REDIRECT_URI')) {
+    define('GOOGLE_REDIRECT_URI', env('GOOGLE_REDIRECT_URI', (env('APP_BASE_URL', 'http://localhost') . '/google-auth')));
+}
+if (!defined('GOOGLE_OAUTH_ENABLED')) {
+    define('GOOGLE_OAUTH_ENABLED', trim(GOOGLE_CLIENT_ID) !== '' && trim(GOOGLE_CLIENT_SECRET) !== '');
+}
+
+// Trust Cloudflare proxy headers? (Only if origin locked to CF)
+if (!defined('TRUST_CLOUDFLARE_HEADERS')) {
+    define('TRUST_CLOUDFLARE_HEADERS', env('TRUST_CLOUDFLARE_HEADERS', false));
+}
+
+// ============================================================
+//  PASSKEYS / WEBAUTHN
+// ============================================================
+// Feature flag: set to false until passkey feature is deployed
+if (!defined('PASSKEYS_ENABLED')) {
+    define('PASSKEYS_ENABLED', env('PASSKEYS_ENABLED', false));
+}
+if (!defined('PASSKEYS_REQUIRE_HTTPS')) {
+    define('PASSKEYS_REQUIRE_HTTPS', env('PASSKEYS_REQUIRE_HTTPS', true));
+}
+if (!defined('PASSKEYS_RP_ID')) {
+    define('PASSKEYS_RP_ID', env('PASSKEYS_RP_ID', 'localhost'));
+}
+if (!defined('PASSKEYS_RP_NAME')) {
+    define('PASSKEYS_RP_NAME', env('PASSKEYS_RP_NAME', 'ERMS | CTU Danao'));
+}
+if (!defined('PASSKEYS_ATTESTATION')) {
+    define('PASSKEYS_ATTESTATION', env('PASSKEYS_ATTESTATION', 'none'));
+}

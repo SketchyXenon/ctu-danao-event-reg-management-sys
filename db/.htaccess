@@ -1,0 +1,8 @@
+# ============================================================
+#  db/.htaccess
+#  Blocks all direct access to the database SQL files.
+#  SQL files contain your full schema — never expose them.
+# ============================================================
+
+Order allow,deny
+Deny from all

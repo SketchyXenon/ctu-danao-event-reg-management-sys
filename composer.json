@@ -1,0 +1,26 @@
+{
+    "name": "ctu-danao/erms",
+    "description": "Event Registration Management System — CTU Danao",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=7.4",
+        "lbuchs/webauthn": "2.2",
+        "resend/resend-php": "^0.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10"
+    },
+    "autoload": {
+        "psr-4": {
+            "ERMS\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "vendor-dir": "vendor"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

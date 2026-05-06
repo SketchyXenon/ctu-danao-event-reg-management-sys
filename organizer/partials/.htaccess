@@ -1,0 +1,19 @@
+# ============================================================
+#  organizer/partials/.htaccess
+#  Blocks ALL direct browser access to this folder.
+#  Files here are PHP include fragments and must never be
+#  opened directly in a browser.
+# ============================================================
+
+Options -Indexes -ExecCGI -MultiViews
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+ServerSignature Off

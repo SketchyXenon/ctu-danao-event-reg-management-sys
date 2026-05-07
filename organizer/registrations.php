@@ -323,7 +323,7 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
         <form method="GET" class="org-header-filter">
           <div class="org-search">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search name, email, event, department…">
+            <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search name, email, event, department, program…">
           </div>
           <?php if (!empty($my_events)): ?>
           <select name="event_id" class="org-select" data-org-auto-submit>
@@ -358,11 +358,11 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
             <col>
             <col style="width: 130px">
             <col style="width: 95px">
-            <col style="width: 260px">
+            <col style="width: 180px">
           </colgroup>
           <thead>
             <tr>
-              <th class="th-student">Student</th>
+              <th class="th-student">Student Name</th>
               <th class="th-dept">Department</th>
               <th class="th-program">Program</th>
               <th>Event</th>
@@ -385,11 +385,9 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                   <div class="r-student">
                     <div class="av-circle r-student__avatar"><?= avatar_img((int)$r['user_id'], 36, $r['full_name']) ?></div>
                     <div class="r-student__body">
-                      <div class="org-student-name" title="<?= htmlspecialchars($r['full_name'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($r['full_name']) ?></div>
-                      <div class="org-student-email" title="<?= htmlspecialchars($r['email'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($r['email']) ?></div>
-                      <?php if ($r['student_id']): ?>
-                        <div class="org-student-id" title="Student ID: <?= htmlspecialchars($r['student_id'], ENT_QUOTES, 'UTF-8') ?>">ID: <?= htmlspecialchars($r['student_id']) ?></div>
-                      <?php endif; ?>
+                      <div class="org-student-name" title="<?= htmlspecialchars($r['full_name'], ENT_QUOTES, 'UTF-8') ?><?= !empty($r['email']) ? ' | ' . htmlspecialchars($r['email'], ENT_QUOTES, 'UTF-8') : '' ?><?= !empty($r['student_id']) ? ' | ID: ' . htmlspecialchars($r['student_id'], ENT_QUOTES, 'UTF-8') : '' ?>">
+                        <?= htmlspecialchars($r['full_name']) ?>
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -419,7 +417,7 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                             data-status="confirmed"
                             title="Confirm this registration">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                      Confirm
+                      <span>Confirm</span>
                     </button>
                   <?php endif; ?>
                   <?php if ($r['status'] !== 'cancelled'): ?>
@@ -429,7 +427,7 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                             data-status="cancelled"
                             title="Cancel this registration">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                      Cancel
+                      <span>Cancel</span>
                     </button>
                   <?php endif; ?>
                   <?php if ($r['status'] !== 'pending'): ?>
@@ -439,7 +437,7 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                             data-status="pending"
                             title="Set back to pending">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                      Pending
+                      <span>Pending</span>
                     </button>
                   <?php endif; ?>
                 </td>

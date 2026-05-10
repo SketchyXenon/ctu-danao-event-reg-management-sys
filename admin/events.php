@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $title       = trim($_POST['title']       ?? '');
         $description = trim($_POST['description'] ?? '');
         $date_time   = $_POST['date_time']         ?? '';
-        // Normalize datetime-local format (2026-03-21T10:00) to MySQL format (2026-03-21 10:00:00)
+       
         if ($date_time) $date_time = date('Y-m-d H:i:s', strtotime($date_time));
         $venue       = trim($_POST['venue']        ?? '');
         $max_slots   = max(1, (int)($_POST['max_slots'] ?? 50));
@@ -500,7 +500,11 @@ try {
         <div class="c-modal__title">New Event</div>
         <div class="c-modal__sub">Fill in the details to create a new campus event</div>
       </div>
-      <button class="c-modal__close" type="button" data-modal-close="createModal">✕</button>
+      <button class="c-modal__close" type="button" data-modal-close="createModal" aria-label="Close modal">
+        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
     <form method="POST">
       <?= csrf_token_field() ?>
@@ -597,7 +601,11 @@ try {
         <div class="c-modal__title">Edit Event</div>
         <div class="c-modal__sub">Update the event details</div>
       </div>
-      <button class="c-modal__close" type="button" data-modal-close="editModal">✕</button>
+      <button class="c-modal__close" type="button" data-modal-close="editModal" aria-label="Close modal">
+        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
     <form method="POST">
       <?= csrf_token_field() ?>

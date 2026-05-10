@@ -490,14 +490,17 @@ try {
                 <?php endif; ?>
 
                 <!-- Toggle status -->
-                <form method="POST" class="form-inline user-action-form"
-                      <?= $isSelf ? '' : 'data-confirm="' . htmlspecialchars(($u['is_active'] ? 'Deactivate' : 'Activate') . ' ' . $u['full_name'] . '?', ENT_QUOTES) . '" data-confirm-title="Review account action" data-confirm-subtext="This will update the selected account immediately."' ?>>
+                <form method="POST" class="form-inline user-action-form">
                   <?= csrf_token_field() ?>
                   <input type="hidden" name="action"  value="toggle_status">
                   <input type="hidden" name="user_id" value="<?= (int)$u['user_id'] ?>">
-                  <button type="submit"
-                          class="c-btn <?= $u['is_active'] ? 'c-btn--ghost' : 'c-btn--edit' ?>"
-                          <?= $isSelf ? 'disabled' : '' ?>>
+                  <button type="button"
+                          class="c-btn <?= $u['is_active'] ? 'c-btn--ghost' : 'c-btn--edit' ?> js-confirm-submit"
+                          <?= $isSelf ? 'disabled' : '' ?>
+                          data-confirm="<?= htmlspecialchars(($u['is_active'] ? 'Deactivate' : 'Activate') . ' ' . $u['full_name'] . '?', ENT_QUOTES) ?>"
+                          data-confirm-title="Review account action"
+                          data-confirm-subtext="This will update the selected account immediately."
+                          data-confirm-confirm-text="Continue">
                     <?= $u['is_active'] ? 'Deactivate' : 'Activate' ?>
                   </button>
                 </form>
@@ -558,7 +561,11 @@ try {
         <div class="c-modal__title">Change Role</div>
         <div class="c-modal__sub">Update the access level for this account</div>
       </div>
-      <button class="c-modal__close" type="button" data-modal-close="roleModal">✕</button>
+      <button class="c-modal__close" type="button" data-modal-close="roleModal" aria-label="Close modal">
+        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
     <form method="POST">
       <?= csrf_token_field() ?>
@@ -614,7 +621,11 @@ try {
         <div class="c-modal__title">Edit Academic Info</div>
         <div class="c-modal__sub">Update the student department and course</div>
       </div>
-      <button class="c-modal__close" type="button" data-modal-close="academicModal">✕</button>
+      <button class="c-modal__close" type="button" data-modal-close="academicModal" aria-label="Close modal">
+        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
     <form method="POST">
       <?= csrf_token_field() ?>

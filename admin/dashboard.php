@@ -5,11 +5,12 @@ require_once __DIR__ . '/../backend/db_connect.php';
 admin_only();
 
 $admin = current_user();
+$admin_id = (int) $admin['id'];
 
 /* ── Stats — 1 query replaces 5 round trips ── */
 // Initialise with safe defaults so the page never crashes on a DB hiccup
 $total_students = $total_events = $total_registrations = $total_upcoming = $total_categories = 0;
-$reg_by_status = []; $chart = []; $recent = []; $events_cap = []; $top_cats = [];
+$reg_by_status = []; $chart = []; $recent = []; $events_cap = []; $top_cats = []; $tomorrow_reminders = [];
 try {
 $_s = $pdo->query(
  "SELECT
@@ -32,6 +33,18 @@ $chart = $pdo->query("SELECT DATE_FORMAT(registered_at,'%b') AS label, MONTH(reg
 $recent = $pdo->query("SELECT r.registration_id, r.status, r.registered_at, u.full_name, u.student_id, e.title AS event_title, ec.category_name FROM registrations r JOIN users u ON u.user_id=r.user_id JOIN events e ON e.event_id=r.event_id LEFT JOIN event_categories ec ON ec.category_id=e.category_id ORDER BY r.registered_at DESC LIMIT 8")->fetchAll(PDO::FETCH_ASSOC);
 $events_cap = $pdo->query("SELECT e.title, e.max_slots, e.status, ec.category_name, COUNT(r.registration_id) AS enrolled FROM events e LEFT JOIN event_categories ec ON ec.category_id=e.category_id LEFT JOIN registrations r ON r.event_id=e.event_id AND r.status != 'cancelled' WHERE e.date_time >= NOW() GROUP BY e.event_id ORDER BY e.date_time ASC LIMIT 6")->fetchAll(PDO::FETCH_ASSOC);
 $top_cats = $pdo->query("SELECT ec.category_name, COUNT(r.registration_id) AS total FROM event_categories ec LEFT JOIN events ev ON ev.category_id=ec.category_id LEFT JOIN registrations r ON r.event_id=ev.event_id AND r.status != 'cancelled' GROUP BY ec.category_id ORDER BY total DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
+
+$reminders = $pdo->prepare(
+ "SELECT e.event_id, e.title, e.date_time, e.venue
+  FROM events e
+  WHERE e.created_by = ?
+    AND e.status = 'active'
+    AND DATE(e.date_time) = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+  ORDER BY e.date_time ASC
+  LIMIT 5"
+);
+$reminders->execute([$admin_id]);
+$tomorrow_reminders = $reminders->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) { error_log('Admin dashboard query error: ' . $e->getMessage()); }
 ?>
 <!DOCTYPE html>
@@ -125,6 +138,42 @@ $top_cats = $pdo->query("SELECT ec.category_name, COUNT(r.registration_id) AS to
  </div>
 
  <!-- ── Chart + Activity ── -->
+ <?php if (!empty($tomorrow_reminders)): ?>
+ <div class="db-card" style="margin-top:18px;">
+ <div class="db-card__head">
+ <div>
+ <div class="db-card__title">Tomorrow's Reminders</div>
+ <div class="db-card__sub">Email reminders are sent automatically one day before each active event you created.</div>
+ </div>
+ </div>
+ <div class="db-card__body db-card__body--flush">
+ <ul class="db-activity">
+ <?php foreach ($tomorrow_reminders as $ev): ?>
+ <li>
+ <div class="db-dot db-dot--gold"></div>
+ <div>
+ <div class="db-act-text"><strong><?= htmlspecialchars($ev['title']) ?></strong> starts tomorrow</div>
+ <div class="db-act-time"><?= date('M d, Y g:i A', strtotime($ev['date_time'])) ?> · <?= htmlspecialchars($ev['venue']) ?></div>
+ </div>
+ </li>
+ <?php endforeach; ?>
+ </ul>
+ </div>
+ </div>
+ <?php else: ?>
+ <div class="db-card" style="margin-top:18px;">
+ <div class="db-card__head">
+ <div>
+ <div class="db-card__title">Tomorrow's Reminders</div>
+ <div class="db-card__sub">Email reminders are sent automatically one day before each active event you created.</div>
+ </div>
+ </div>
+ <div class="db-card__body">
+ <div class="db-empty">No reminders for tomorrow.</div>
+ </div>
+ </div>
+ <?php endif; ?>
+
  <div class="db-grid">
  <div class="db-card">
  <div class="db-card__head">

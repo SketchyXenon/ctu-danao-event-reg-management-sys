@@ -552,7 +552,11 @@ $link = '?' . http_build_query(array_filter([
  <div class="c-modal__title">Update Status</div>
  <div class="c-modal__sub">Change the registration status for <strong id="s_name" class="c-modal__name-hl"></strong></div>
  </div>
- <button class="c-modal__close" type="button" data-modal-close="statusModal">✕</button>
+ <button class="c-modal__close" type="button" data-modal-close="statusModal" aria-label="Close modal">
+ <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+ </svg>
+ </button>
  </div>
  <form method="POST">
  <?= csrf_token_field() ?>

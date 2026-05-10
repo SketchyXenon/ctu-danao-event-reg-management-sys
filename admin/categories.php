@@ -221,7 +221,11 @@ $accent_colors = ['#4a7ab5','#c9a84c','#4e9b72','#c45c5c','#9b7bc4','#4ab5a8'];
  <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search categories…">
  </div>
  <?php if ($search): ?>
- <a href="categories" class="c-btn c-btn--ghost">✕ Clear</a>
+ <a href="categories" class="c-btn c-btn--ghost">
+ <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/>
+ </svg>
+ Clear</a>
  <?php else: ?>
  <button type="submit" class="c-btn c-btn--ghost">Search</button>
  <?php endif; ?>
@@ -366,7 +370,11 @@ $accent_colors = ['#4a7ab5','#c9a84c','#4e9b72','#c45c5c','#9b7bc4','#4ab5a8'];
  <div class="c-modal__title">New Category</div>
  <div class="c-modal__sub">Create a new event classification group</div>
  </div>
- <button class="c-modal__close" type="button" data-modal-close="createModal">✕</button>
+  <button class="c-modal__close" type="button" data-modal-close="createModal" aria-label="Close modal">
+   <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+   </svg>
+  </button>
  </div>
  <form method="POST">
  <?= csrf_token_field() ?>
@@ -406,7 +414,11 @@ $accent_colors = ['#4a7ab5','#c9a84c','#4e9b72','#c45c5c','#9b7bc4','#4ab5a8'];
  <div class="c-modal__title">Edit Category</div>
  <div class="c-modal__sub">Update this category's name and description</div>
  </div>
- <button class="c-modal__close" type="button" data-modal-close="editModal">✕</button>
+  <button class="c-modal__close" type="button" data-modal-close="editModal" aria-label="Close modal">
+   <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18"/>
+   </svg>
+  </button>
  </div>
  <form method="POST">
  <?= csrf_token_field() ?>

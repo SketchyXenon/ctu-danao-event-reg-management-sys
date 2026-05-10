@@ -3,7 +3,7 @@ require_once __DIR__ . '/../backend/csrf_helper.php';
 require_once __DIR__ . '/../backend/session_manager.php';
 require_once __DIR__ . '/../backend/auth_guard.php';
 require_once __DIR__ . '/../backend/db_connect.php';
-// Note: security_headers.php is already applied by auth_guard.php
+
 
 admin_only();
 

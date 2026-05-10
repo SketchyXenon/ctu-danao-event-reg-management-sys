@@ -127,6 +127,7 @@ try {
   <ul class="nav-links">
     <li><a href="#events">Events</a></li>
     <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="faq">FAQ</a></li>
     <?php if ($is_logged_in): ?>
       <?php if ($user_role === 'admin'): ?>
         <li><a href="admin/dashboard">Admin Panel</a></li>
@@ -179,6 +180,7 @@ try {
     <ul class="nav-drawer-links">
       <li><a href="#events" class="nav-drawer-link">Events</a></li>
       <li><a href="#how-it-works" class="nav-drawer-link">How It Works</a></li>
+      <li><a href="faq" class="nav-drawer-link">FAQ</a></li>
       <?php if ($is_logged_in): ?>
         <?php if ($user_role === 'admin'): ?>
           <li><a href="admin/dashboard" class="nav-drawer-link">Admin Panel</a></li>

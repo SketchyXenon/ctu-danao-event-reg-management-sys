@@ -271,10 +271,30 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
     <div class="topbar-subtitle">View and manage sign-ups for your events</div>
   </div>
   <div class="topbar-spacer"></div>
-  <a href="export" class="org-btn org-btn--outline org-btn--sm">
-    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-    <span>Export</span>
-  </a>
+  <div class="org-export-wrap" id="orgExportWrap">
+    <button type="button" class="org-btn org-btn--outline org-btn--sm org-export-btn" data-org-export-toggle aria-expanded="false">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      <span>Export</span>
+      <svg class="org-export-caret" width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div class="org-export-drop" id="orgExportDrop" hidden>
+      <div class="org-export-drop__head">Download as</div>
+      <button type="button" class="org-export-item" data-org-export-type="registrations" data-org-export-format="csv">
+        <span>CSV</span>
+        <small>(.csv)</small>
+      </button>
+      <button type="button" class="org-export-item" data-org-export-type="registrations" data-org-export-format="excel">
+        <span>Excel</span>
+        <small>(.xls)</small>
+      </button>
+      <button type="button" class="org-export-item" data-org-export-type="registrations" data-org-export-format="pdf">
+        <span>PDF</span>
+        <small>(print / save)</small>
+      </button>
+    </div>
+  </div>
   <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme"></button>
 </header>
 
@@ -352,13 +372,13 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
       <div class="org-table-wrap">
         <table class="org-table">
           <colgroup>
-            <col style="width: 280px">
-            <col style="width: 165px">
-            <col style="width: 190px">
-            <col>
-            <col style="width: 130px">
-            <col style="width: 95px">
-            <col style="width: 180px">
+            <col class="col-student">
+            <col class="col-dept">
+            <col class="col-program">
+            <col class="col-event">
+            <col class="col-registered">
+            <col class="col-status">
+            <col class="col-actions">
           </colgroup>
           <thead>
             <tr>
@@ -404,7 +424,7 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                   <div class="org-reg-date"><?= date('M j, Y g:i A', strtotime($r['event_date'])) ?></div>
                 </td>
                 <td class="org-cell-sm org-nowrap th-registered"><?= date('M j, Y', strtotime($r['registered_at'])) ?></td>
-                <td class="th-status">
+                <td class="th-status org-reg-status">
                   <span class="org-badge org-badge--<?= $r['status'] ?>" id="badge-<?= $r['registration_id'] ?>">
                     <?= ucfirst($r['status']) ?>
                   </span>
@@ -415,7 +435,8 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                             class="org-btn org-btn--sm org-btn--confirm js-quick-status"
                             data-reg-id="<?= (int)$r['registration_id'] ?>"
                             data-status="confirmed"
-                            title="Confirm this registration">
+                            title="Confirm this registration"
+                            aria-label="Confirm this registration">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                       <span>Confirm</span>
                     </button>
@@ -425,7 +446,8 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                             class="org-btn org-btn--sm org-btn--del js-quick-status"
                             data-reg-id="<?= (int)$r['registration_id'] ?>"
                             data-status="cancelled"
-                            title="Cancel this registration">
+                            title="Cancel this registration"
+                            aria-label="Cancel this registration">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                       <span>Cancel</span>
                     </button>
@@ -435,7 +457,8 @@ $is_filtered = $search || $status_f !== 'all' || $event_f;
                             class="org-btn org-btn--ghost org-btn--sm js-quick-status"
                             data-reg-id="<?= (int)$r['registration_id'] ?>"
                             data-status="pending"
-                            title="Set back to pending">
+                            title="Set back to pending"
+                            aria-label="Set back to pending">
                       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                       <span>Pending</span>
                     </button>

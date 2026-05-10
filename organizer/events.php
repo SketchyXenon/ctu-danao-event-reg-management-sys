@@ -206,6 +206,30 @@ $is_filtered = $search || $status_f !== 'all' || $cat_f;
     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     <span>New Event</span>
   </button>
+  <div class="org-export-wrap" id="orgExportWrap">
+    <button type="button" class="org-btn org-btn--outline org-btn--sm org-export-btn" data-org-export-toggle aria-expanded="false">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      <span>Export</span>
+      <svg class="org-export-caret" width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div class="org-export-drop" id="orgExportDrop" hidden>
+      <div class="org-export-drop__head">Download as</div>
+      <button type="button" class="org-export-item" data-org-export-type="events" data-org-export-format="csv">
+        <span>CSV</span>
+        <small>(.csv)</small>
+      </button>
+      <button type="button" class="org-export-item" data-org-export-type="events" data-org-export-format="excel">
+        <span>Excel</span>
+        <small>(.xls)</small>
+      </button>
+      <button type="button" class="org-export-item" data-org-export-type="events" data-org-export-format="pdf">
+        <span>PDF</span>
+        <small>(print / save)</small>
+      </button>
+    </div>
+  </div>
   <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme"></button>
 </header>
 
@@ -305,6 +329,11 @@ $is_filtered = $search || $status_f !== 'all' || $cat_f;
                 $pct  = $ev['max_slots'] > 0 ? round($ev['enrolled'] / $ev['max_slots'] * 100) : 0;
                 $full = $pct >= 100;
                 $fill = $pct >= 100 ? 'org-cap-fill--full' : ($pct >= 75 ? 'org-cap-fill--warn' : 'org-cap-fill--ok');
+                $audience_label = event_audience_label(
+                  (string)($ev['audience_scope'] ?? 'all'),
+                  $ev['audience_department'] ?? null,
+                  $ev['audience_program'] ?? null
+                );
             ?>
               <tr>
                 <td>
@@ -313,13 +342,9 @@ $is_filtered = $search || $status_f !== 'all' || $cat_f;
                     <div class="org-event-meta"><?= htmlspecialchars($ev['category_name']) ?></div>
                   <?php endif; ?>
                   <div class="org-event-meta">
-                    <span class="ev-audience-pill ev-cat-pill">
+                    <span class="ev-audience-pill ev-cat-pill" title="<?= htmlspecialchars($audience_label, ENT_QUOTES, 'UTF-8') ?>">
                       <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      <?= htmlspecialchars(event_audience_label(
-                        (string)($ev['audience_scope'] ?? 'all'),
-                        $ev['audience_department'] ?? null,
-                        $ev['audience_program'] ?? null
-                      )) ?>
+                      <span class="ev-audience-text"><?= htmlspecialchars($audience_label) ?></span>
                     </span>
                   </div>
                   <?php if ($ev['description']): ?>

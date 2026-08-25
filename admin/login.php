@@ -197,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <!-- Alerts -->
       <?php if ($error_type==='rate_limit'||$error_type==='account_locked'): ?>
-        <div class="alert-lock" data-erms-notice data-erms-notice-title="<?= $error_type==='rate_limit' ? 'Login rate limited' : 'Account locked' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-subtext="<?= $seconds_left>0 ? htmlspecialchars('Try again in ' . gmdate('i:s', $seconds_left), ENT_QUOTES, 'UTF-8') : 'Please try again later.' ?>" data-erms-notice-tone="primary">
+        <div class="alert-lock" data-erms-notice data-erms-notice-mode="inline" data-erms-notice-title="<?= $error_type==='rate_limit' ? 'Login rate limited' : 'Account locked' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-subtext="<?= $seconds_left>0 ? htmlspecialchars('Try again in ' . gmdate('i:s', $seconds_left), ENT_QUOTES, 'UTF-8') : 'Please try again later.' ?>" data-erms-notice-tone="primary">
           <div class="lock-icon-wrap" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 11V8a4 4 0 118 0v3m-9 0h10a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6a2 2 0 012-2z"/>
@@ -210,17 +210,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </div>
         </div>
       <?php elseif ($error_type === 'deactivated'): ?>
-        <div class="alert alert-error" data-erms-notice data-erms-notice-title="Admin account deactivated" data-erms-notice-message="This admin account has been deactivated. Contact your system administrator at admin@ctu.edu.ph." data-erms-notice-subtext="Use the email link on the page to request access." data-erms-notice-tone="primary">
+        <div class="alert alert-error" data-erms-notice data-erms-notice-mode="inline" data-erms-notice-title="Admin account deactivated" data-erms-notice-message="This admin account has been deactivated. Contact your system administrator at admin@ctu.edu.ph." data-erms-notice-subtext="Use the email link on the page to request access." data-erms-notice-tone="primary">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           <div>This admin account has been deactivated. Contact your system administrator at <a href="https://mail.google.com/mail/?view=cm&to=admin@ctu.edu.ph&su=Admin%20Account%20Deactivated" target="_blank" rel="noopener" class="alert-deactivated-link">admin@ctu.edu.ph</a>.</div>
         </div>
       <?php elseif ($error): ?>
-        <div class="alert alert-error" data-erms-notice data-erms-notice-title="Sign-in failed" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+        <div class="alert alert-error" data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="Sign-in failed" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           <div><?= htmlspecialchars($error) ?></div>
         </div>
       <?php endif; ?>
-      <?php if ($success): ?><div class="alert alert-success" data-erms-notice data-erms-notice-title="Admin signed in" data-erms-notice-message="<?= htmlspecialchars(strip_tags($success), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><div><?= htmlspecialchars($success) ?></div></div><?php endif; ?>
+      <?php if ($success): ?><div class="alert alert-success" data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="Admin signed in" data-erms-notice-message="<?= htmlspecialchars(strip_tags($success), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><div><?= htmlspecialchars($success) ?></div></div><?php endif; ?>
 
       <!-- Form -->
       <form method="POST" action="login<?= $key_required ? '?key=' . urlencode($key_supplied) : '' ?>" id="adminLoginForm" data-csrf-name="<?= htmlspecialchars(CSRF_TOKEN_NAME, ENT_QUOTES, 'UTF-8') ?>" novalidate>

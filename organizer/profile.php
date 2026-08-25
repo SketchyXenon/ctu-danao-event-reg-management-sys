@@ -301,7 +301,7 @@ $org_avatar_lg = avatar_img($org_id, 72, $user['full_name']);
         <div class="org-card-body">
           <form method="POST"
                 id="orgProfileInfoForm"
-                data-org-confirm="Save these profile changes now?"
+                data-org-confirm="Save these profile changes?"
                 data-org-confirm-title="Save profile updates"
                 data-org-confirm-subtext="This will update your name or department and keep your email address locked. Changes are limited to once every 7 days.">
             <?= csrf_token_field() ?>
@@ -386,7 +386,7 @@ $org_avatar_lg = avatar_img($org_id, 72, $user['full_name']);
         </div>
         <div class="org-card-body">
           <form method="POST"
-                data-org-confirm="Update your password now?"
+                data-org-confirm="Update your password?"
                 data-org-confirm-title="Change password"
                 data-org-confirm-subtext="Enter your current password and choose a new one. Password changes are limited to once every 7 days.">
             <?= csrf_token_field() ?>

@@ -98,7 +98,7 @@ try {
   <div class="page-content">
 
     <?php if ($msg): ?>
-      <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Invites updated' : 'Invite notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+      <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="<?= $msg_type === 'success' ? 'Invites updated' : 'Invite notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
         <?= htmlspecialchars($msg) ?>
       </div>
     <?php endif; ?>
@@ -181,9 +181,9 @@ try {
                     <input type="hidden" name="action" value="revoke">
                     <input type="hidden" name="invite_id" value="<?= $inv['invite_id'] ?>">
                     <button type="submit" class="c-btn c-btn--ghost c-btn--danger-sm"
-                            data-confirm="Revoke this invite?"
+                            data-confirm="Revoke this invite link?"
                             data-confirm-title="Revoke invite"
-                            data-confirm-subtext="This will disable the invite link right away.">Revoke</button>
+                            data-confirm-subtext="This will disable the invite link right away and stop new sign-ups.">Revoke</button>
                   </form>
                 <?php endif; ?>
               </td>

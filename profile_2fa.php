@@ -414,13 +414,13 @@ $required = isset($_GET['required']) && $_GET['required'] === '1';
 
       <!-- Alerts -->
       <?php if ($success): ?>
-        <div class="alert alert-success" data-auto-dismiss data-erms-notice data-erms-notice-title="2FA updated" data-erms-notice-message="<?= htmlspecialchars(strip_tags($success), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+        <div class="alert alert-success" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="2FA updated" data-erms-notice-message="<?= htmlspecialchars(strip_tags($success), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
           <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
           <?= htmlspecialchars($success) ?>
         </div>
       <?php endif; ?>
       <?php if ($error): ?>
-        <div class="alert alert-error" data-erms-notice data-erms-notice-title="2FA failed" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+        <div class="alert alert-error" data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="2FA failed" data-erms-notice-message="<?= htmlspecialchars(strip_tags($error), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
           <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           <?= htmlspecialchars($error) ?>
         </div>
@@ -617,5 +617,4 @@ $required = isset($_GET['required']) && $_GET['required'] === '1';
 <?php echo session_timeout_warning_html('.'); ?>
 </body>
 </html>
-
 

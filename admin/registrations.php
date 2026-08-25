@@ -179,9 +179,9 @@ $total_all = array_sum($stats);
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
  </svg>
  </button>
- <div>
- <div class="topbar-title">Registrations</div>
- <div class="topbar-subtitle">
+  <div>
+    <div class="topbar-title">Registrations</div>
+    <div class="topbar-subtitle">
       <?php if ($organizer_name): ?>
         Registrations on events by <strong><?= htmlspecialchars($organizer_name) ?></strong>
         &mdash; <a href="registrations" class="link-accent">View all</a>
@@ -192,31 +192,31 @@ $total_all = array_sum($stats);
   </div>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
-  <div class="export-drop-wrap" id="exportDropWrap">
-  <button id="exportDropBtn" type="button" class="export-drop-btn" data-export-toggle>
-  <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-  </svg>
-  Export
-  <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-  </svg>
-  </button>
-  <div id="exportDrop" class="export-drop">
-  <div class="export-drop-header">
-  <div class="export-drop-scope-label">Scope</div>
-  <div class="export-drop-scope-row">
-  <label class="export-drop-scope-opt"><input type="radio" name="exportScope" value="filtered" checked> Current filters</label>
-  <label class="export-drop-scope-opt"><input type="radio" name="exportScope" value="all"> All records</label>
-  </div>
-  </div>
-  <div class="export-drop-body">
-  <div class="export-drop-format-label">Format</div>
-  <button type="button" class="exp-item" data-export-format="csv"><span>&#128196;</span> CSV <span class="exp-item-suffix">(.csv)</span></button>
-  <button type="button" class="exp-item" data-export-format="excel"><span>&#128202;</span> Excel <span class="exp-item-suffix">(.xls)</span></button>
-  <button type="button" class="exp-item" data-export-format="pdf"><span>&#128424;</span> PDF <span class="exp-item-suffix">(print / save)</span></button>
-  </div>
-  </div>
+  <div class="org-export-wrap" id="exportDropWrap">
+    <button type="button" class="org-btn org-btn--outline org-btn--sm org-export-btn" id="exportDropBtn" data-export-toggle aria-expanded="false">
+      <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+      </svg>
+      <span>Export</span>
+      <svg class="org-export-caret" width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div class="org-export-drop" id="exportDrop" hidden>
+      <div class="org-export-drop__head">Download as</div>
+      <button type="button" class="org-export-item" data-export-format="csv">
+        <span>CSV</span>
+        <small>(.csv)</small>
+      </button>
+      <button type="button" class="org-export-item" data-export-format="excel">
+        <span>Excel</span>
+        <small>(.xls)</small>
+      </button>
+      <button type="button" class="org-export-item" data-export-format="pdf">
+        <span>PDF</span>
+        <small>(print / save)</small>
+      </button>
+    </div>
   </div>
   <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme"></button>
  </div>
@@ -227,7 +227,7 @@ $total_all = array_sum($stats);
  <div class="page-content">
 
  <?php if ($msg): ?>
- <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Registrations updated' : 'Registration notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+ <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="<?= $msg_type === 'success' ? 'Registrations updated' : 'Registration notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <?php if ($msg_type === 'success'): ?>
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -497,7 +497,11 @@ $total_all = array_sum($stats);
  </svg>
  Status
  </button>
- <form method="POST" class="form-inline" data-confirm-form="Remove this registration? This cannot be undone.">
+ <form method="POST"
+       class="form-inline"
+       data-confirm-form="Remove this registration? This cannot be undone."
+       data-confirm-title="Delete registration"
+       data-confirm-subtext="This will permanently remove the registration record.">
  <?= csrf_token_field() ?>
  <input type="hidden" name="action" value="delete">
  <input type="hidden" name="reg_id" value="<?= $r['registration_id'] ?>">

@@ -220,7 +220,7 @@ try {
   <div class="page-content">
 
     <?php if ($msg): ?>
-      <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Events updated' : 'Event notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+      <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="<?= $msg_type === 'success' ? 'Events updated' : 'Event notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <?php if ($msg_type === 'success'): ?>
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -456,7 +456,11 @@ try {
                       <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                       Edit
                     </button>
-                    <form method="POST" class="d-inline" data-confirm-form="<?= htmlspecialchars('Delete \'' . $ev['title'] . '\'? All registrations will also be removed.', ENT_QUOTES) ?>">
+                    <form method="POST"
+                          class="d-inline"
+                          data-confirm-form="<?= htmlspecialchars('Delete \'' . $ev['title'] . '\'? All registrations attached to it will also be removed.', ENT_QUOTES) ?>"
+                          data-confirm-title="Delete event"
+                          data-confirm-subtext="This will remove the event and every registration attached to it.">
                       <?= csrf_token_field() ?>
                       <input type="hidden" name="action" value="delete">
                       <input type="hidden" name="event_id" value="<?= $ev['event_id'] ?>">

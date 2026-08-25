@@ -11,7 +11,7 @@ $org_id    = $organizer['id'];
 
 // ── Stats (own events only) ────────────────────────────────
 $total_events = $total_registrations = $total_upcoming = $total_confirmed = 0;
-$reg_chart = []; $recent = []; $events_cap = [];
+$reg_chart = []; $recent = []; $events_cap = []; $tomorrow_reminders = [];
 try {
     $_s = $pdo->prepare(
         "SELECT
@@ -63,6 +63,18 @@ try {
     );
     $events_cap->execute([$org_id]);
     $events_cap = $events_cap->fetchAll(PDO::FETCH_ASSOC);
+
+    $reminders = $pdo->prepare(
+        "SELECT e.event_id, e.title, e.date_time, e.venue
+         FROM events e
+         WHERE e.created_by = ?
+           AND e.status = 'active'
+           AND DATE(e.date_time) = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+         ORDER BY e.date_time ASC
+         LIMIT 5"
+    );
+    $reminders->execute([$org_id]);
+    $tomorrow_reminders = $reminders->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) { error_log('Organizer dashboard: ' . $e->getMessage()); }
 
 $hour      = (int)date('H');
@@ -88,7 +100,7 @@ $first     = explode(' ', trim($organizer['full_name']))[0];
 
 <?php include 'partials/sidebar.php'; ?>
 
-<!-- Topbar -->
+
 <header class="topbar">
   <button id="orgMenuToggle" class="topbar-btn">
     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -116,6 +128,35 @@ $first     = explode(' ', trim($organizer['full_name']))[0];
       <p class="org-greeting__sub">
         You have <strong class="org-greeting__accent"><?= $total_upcoming ?></strong> upcoming event<?= $total_upcoming!==1?'s':'' ?> and <strong class="org-greeting__accent"><?= $total_confirmed ?></strong> confirmed registration<?= $total_confirmed!==1?'s':'' ?>.
       </p>
+    </div>
+
+    <div class="org-card">
+      <div class="org-card-header">
+        <div>
+          <div class="org-card-title">Tomorrow's Reminders</div>
+          <div class="org-card-sub">Email reminders are sent automatically one day before each active event.</div>
+        </div>
+      </div>
+      <div class="org-card-body--flush">
+        <?php if (!empty($tomorrow_reminders)): ?>
+          <ul class="org-activity">
+            <?php foreach ($tomorrow_reminders as $ev): ?>
+              <li>
+                <div class="org-dot org-dot--gold"></div>
+                <div>
+                  <div class="org-act-text"><strong><?= htmlspecialchars($ev['title']) ?></strong> starts tomorrow</div>
+                  <div class="org-act-time"><?= date('M d, Y g:i A', strtotime($ev['date_time'])) ?> · <?= htmlspecialchars($ev['venue']) ?></div>
+                </div>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php else: ?>
+          <div class="org-empty">
+            <div class="org-empty-title">No reminders for tomorrow</div>
+            <div class="org-empty-desc">When one of your events is within 24 hours, it will appear here and trigger an email reminder automatically.</div>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
 
     <!-- Stat cards -->

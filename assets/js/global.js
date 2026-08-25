@@ -49,6 +49,8 @@
   var confirmResolver = null;
   var confirmLastFocus = null;
   var confirmToken = 0;
+  var toastHost = null;
+  var toastCounter = 0;
 
   function hidePageLoader() {
     if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
@@ -141,11 +143,24 @@
       cfg = input;
     }
 
+    function inferConfirmText(source) {
+      var text = String((source && (source.title || source.message || source.subtext)) || '').toLowerCase();
+      if (/(delete|permanently remove|remove.*permanently)/.test(text)) return 'Delete';
+      if (/(revoke)/.test(text)) return 'Revoke';
+      if (/(deactivate|disable)/.test(text)) return 'Deactivate';
+      if (/(activate|enable)/.test(text)) return 'Activate';
+      if (/(cancel)/.test(text)) return 'Cancel';
+      if (/(remove)/.test(text)) return 'Remove';
+      if (/(reload)/.test(text)) return 'Reload';
+      if (/(save|submit|create|update|edit|change|continue|proceed)/.test(text)) return 'Continue';
+      return 'Confirm';
+    }
+
     return {
       title: cfg.title || 'Review action',
       message: cfg.message || 'Are you sure?',
-      subtext: cfg.subtext || 'Please review before continuing.',
-      confirmText: cfg.confirmText || 'Confirm',
+      subtext: cfg.subtext || 'Please review the action before continuing.',
+      confirmText: cfg.confirmText || inferConfirmText(cfg),
       cancelText: cfg.cancelText || 'Cancel',
       tone: cfg.tone || 'danger',
       showCancel: cfg.showCancel !== false
@@ -174,12 +189,149 @@
     if (tone !== 'primary') return tone;
 
     var text = (String(title || '') + ' ' + String(message || '')).toLowerCase();
-    if (/(error|failed|failure|invalid|expired|locked|deactivated|denied|cannot|unable|failed)/.test(text)) {
+    if (/(success|created|saved|updated|added|removed|verified|welcome|approved|completed|copied|sent|signed in|logged in|account created)/.test(text)) {
+      return 'success';
+    }
+    if (/(warning|risk|limited|attention|expired|locked|soon|review)/.test(text)) {
+      return 'warning';
+    }
+    if (/(error|failed|failure|invalid|deactivated|denied|cannot|unable|missing|rejected|cancelled|blocked)/.test(text)) {
       return 'danger';
     }
 
     return tone;
   }
+
+  function buildToastConfig(input) {
+    var cfg = {};
+    if (typeof input === 'string') {
+      cfg.message = input;
+    } else if (input && typeof input === 'object') {
+      cfg = input;
+    }
+    return {
+      title: cfg.title,
+      message: cfg.message,
+      subtext: cfg.subtext,
+      tone: cfg.tone || 'primary',
+      duration: cfg.duration,
+      actionText: cfg.actionText || cfg.ctaText || '',
+      actionHref: cfg.actionHref || cfg.href || ''
+    };
+  }
+
+  function ensureToastHost() {
+    if (toastHost) return toastHost;
+
+    toastHost = document.getElementById('ermsToastHost');
+    if (!toastHost) {
+      toastHost = document.createElement('div');
+      toastHost.id = 'ermsToastHost';
+      toastHost.className = 'erms-toast-host';
+      toastHost.setAttribute('aria-live', 'polite');
+      toastHost.setAttribute('aria-atomic', 'false');
+      document.body.appendChild(toastHost);
+    }
+
+    return toastHost;
+  }
+
+  function dismissToast(toast, done) {
+    if (!toast || toast.dataset.ermsToastDismissed === '1') return;
+    toast.dataset.ermsToastDismissed = '1';
+    toast.classList.remove('is-visible');
+
+    window.setTimeout(function () {
+      if (toast && toast.parentNode) {
+        toast.parentNode.removeChild(toast);
+      }
+      if (typeof done === 'function') {
+        done();
+      }
+    }, 220);
+  }
+
+  function toastIconSvg(tone) {
+    if (tone === 'success') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+    }
+    if (tone === 'warning') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+    }
+    if (tone === 'danger') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>';
+  }
+
+  window.ermsToast = function (input) {
+    var cfg = buildToastConfig(input);
+    var host = ensureToastHost();
+    var toast = document.createElement('div');
+    var titleText = cfg.title || (cfg.tone === 'success' ? 'Success' : cfg.tone === 'danger' ? 'Error' : cfg.tone === 'warning' ? 'Attention' : 'Notice');
+    var message = cfg.message || '';
+    var duration = (typeof cfg.duration === 'number' && isFinite(cfg.duration))
+      ? cfg.duration
+      : (cfg.tone === 'danger' ? 7000 : cfg.tone === 'warning' ? 6000 : 4500);
+    var resolveToast;
+    var closeBtn;
+    var timer;
+    var id = 'ermsToast_' + (++toastCounter);
+
+    toast.className = 'erms-toast erms-toast--' + cfg.tone;
+    toast.id = id;
+    toast.setAttribute('role', cfg.tone === 'danger' ? 'alert' : 'status');
+    toast.setAttribute('aria-live', cfg.tone === 'danger' ? 'assertive' : 'polite');
+    toast.setAttribute('aria-atomic', 'true');
+    toast.innerHTML =
+      '<div class="erms-toast__icon" aria-hidden="true">' + toastIconSvg(cfg.tone) + '</div>' +
+      '<div class="erms-toast__copy">' +
+        '<div class="erms-toast__title"></div>' +
+        '<div class="erms-toast__message"></div>' +
+        '<div class="erms-toast__subtext"></div>' +
+      '</div>' +
+      '<button type="button" class="erms-toast__close" aria-label="Dismiss notification" data-toast-close>&times;</button>';
+
+    toast.querySelector('.erms-toast__title').textContent = titleText;
+    toast.querySelector('.erms-toast__message').textContent = message;
+    toast.querySelector('.erms-toast__subtext').textContent = cfg.subtext || '';
+    closeBtn = toast.querySelector('[data-toast-close]');
+
+    if (cfg.actionText && cfg.actionHref) {
+      var action = document.createElement('a');
+      action.className = 'erms-toast__action';
+      action.href = cfg.actionHref;
+      action.textContent = cfg.actionText;
+      toast.querySelector('.erms-toast__copy').appendChild(action);
+    }
+
+    if (host.children.length >= 4) {
+      host.removeChild(host.firstElementChild);
+    }
+
+    host.appendChild(toast);
+    window.setTimeout(function () {
+      toast.classList.add('is-visible');
+    }, 0);
+
+    function closeToast() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      dismissToast(toast, resolveToast);
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeToast);
+    }
+
+    timer = window.setTimeout(closeToast, duration);
+
+    return new Promise(function (resolve) {
+      resolveToast = resolve;
+    });
+  };
 
   window.ermsConfirm = function (input) {
     var modal = ensureConfirmModal();
@@ -256,7 +408,9 @@
       message: message,
       subtext: el.getAttribute('data-erms-notice-subtext') || '',
       confirmText: el.getAttribute('data-erms-notice-confirm') || 'OK',
-      tone: tone
+      tone: tone,
+      mode: el.getAttribute('data-erms-notice-mode') || 'toast',
+      duration: parseInt(el.getAttribute('data-erms-notice-duration') || '', 10)
     };
   }
 
@@ -264,20 +418,22 @@
     var notices = Array.prototype.slice.call(document.querySelectorAll('[data-erms-notice]'));
     if (!notices.length) return;
 
-    var queue = Promise.resolve();
     notices.forEach(function (el) {
-      queue = queue.then(function () {
-        if (!el || el.dataset.ermsNoticeShown === '1') return;
-        el.dataset.ermsNoticeShown = '1';
-        if (el.style) el.style.display = 'none';
-        var cfg = readNoticeConfig(el);
-        if (!cfg) return;
-        hidePageLoader();
-        return window.ermsAlert(cfg).then(function () {
-          hidePageLoader();
-          window.setTimeout(hidePageLoader, 0);
-        });
-      });
+      if (!el || el.dataset.ermsNoticeShown === '1') return;
+      el.dataset.ermsNoticeShown = '1';
+      var cfg = readNoticeConfig(el);
+      if (!cfg) return;
+      if (cfg.mode === 'inline') {
+        el.dataset.ermsNoticeInline = '1';
+        return;
+      }
+      if (el.style) el.style.display = 'none';
+      hidePageLoader();
+      if (cfg.mode === 'modal') {
+        window.ermsAlert(cfg);
+      } else {
+        window.ermsToast(cfg);
+      }
     });
   }
 

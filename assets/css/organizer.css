@@ -55,9 +55,9 @@ body {
 /* ─── SIDEBAR ─────────────────────────────────────────────── */
 body.has-org-sidebar .sidebar {
   width: var(--osw);
-  height: 100vh;
   position: fixed;
   top: 0;
+  bottom: 0;
   left: 0;
   background: #071a07;
   border-right: 1px solid rgba(249, 168, 37, 0.12);
@@ -67,6 +67,7 @@ body.has-org-sidebar .sidebar {
   transform: translateX(-100%);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
+  min-height: 100dvh;
 }
 @media (min-width: 1025px) {
   body.has-org-sidebar .sidebar {
@@ -150,8 +151,10 @@ body.has-org-sidebar .sidebar {
 
 .org-nav {
   flex: 1;
+  min-height: 0;
   padding: 12px 10px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(249, 168, 37, 0.15) transparent;
 }
@@ -216,6 +219,7 @@ body.has-org-sidebar .sidebar {
   border-top: 1px solid rgba(249, 168, 37, 0.1);
   flex-shrink: 0;
   background: linear-gradient(0deg, rgba(249, 168, 37, 0.03), transparent);
+  margin-top: auto;
 }
 .org-user-card {
   display: flex;
@@ -2084,6 +2088,9 @@ textarea.org-input {
 @media (max-width: 1024px) {
   .org-sidebar-overlay {
     cursor: pointer;
+  }
+  body.has-org-sidebar .sidebar {
+    min-height: 100dvh;
   }
 }
 @media (max-width: 480px) {

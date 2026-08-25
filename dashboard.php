@@ -47,7 +47,7 @@ $my_events = $pdo->prepare(
      LEFT JOIN registrations r2 ON r2.event_id = e.event_id AND r2.status != 'cancelled'
      WHERE r.user_id = ?
      GROUP BY r.registration_id
-     ORDER BY e.date_time ASC
+        ORDER BY e.date_time ASC
      LIMIT 6"
 );
 $my_events->execute([$user_id]);
@@ -69,7 +69,7 @@ try {
                WHERE user_id = ? AND status != 'cancelled'
            )
          GROUP BY e.event_id
-         ORDER BY e.date_time ASC
+        ORDER BY e.date_time ASC
          LIMIT 6"
     );
     $browse_q->execute([$user_id]);
@@ -201,7 +201,7 @@ $first_name = explode(' ', trim($full_name))[0];
   <div class="page">
 
     <?php if ($registered): ?>
-      <div class="alert alert-success" data-auto-dismiss data-erms-notice data-erms-notice-title="Registration Successful" data-erms-notice-message="Welcome to ERMS, <?= htmlspecialchars($first_name, ENT_QUOTES, 'UTF-8') ?>! Your account is ready." data-erms-notice-subtext="Start browsing events below." data-erms-notice-tone="primary">
+      <div class="alert alert-success" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="Registration Successful" data-erms-notice-message="Welcome to ERMS, <?= htmlspecialchars($first_name, ENT_QUOTES, 'UTF-8') ?>! Your account is ready." data-erms-notice-subtext="Start browsing events below." data-erms-notice-tone="primary">
         <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         Welcome to ERMS, <?= htmlspecialchars($first_name) ?>! Your account is ready — start browsing events below.
       </div>

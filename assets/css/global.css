@@ -561,6 +561,155 @@ button {
 }
 
 /* ============================================================
+   Toast notifications
+   Used for non-blocking feedback and page-load notices.
+   ============================================================ */
+.erms-toast-host {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2990;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+body.has-sidebar .erms-toast-host {
+  top: 72px;
+}
+.erms-toast {
+  --toast-accent: var(--ctu-green-l);
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 14px 14px 14px 12px;
+  border-radius: 14px;
+  background: rgba(13, 35, 13, 0.94);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--toast-accent);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+[data-theme="light"] .erms-toast {
+  background: rgba(255, 255, 255, 0.96);
+}
+.erms-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.erms-toast--success {
+  --toast-accent: #6ec49a;
+}
+.erms-toast--warning {
+  --toast-accent: var(--gold-l);
+}
+.erms-toast--danger {
+  --toast-accent: #d87c7c;
+}
+.erms-toast--primary {
+  --toast-accent: var(--blue-l);
+}
+.erms-toast__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--toast-accent);
+  flex-shrink: 0;
+}
+.erms-toast__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.erms-toast__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.erms-toast__title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.erms-toast__message {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-2);
+  word-break: break-word;
+}
+.erms-toast__subtext {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+.erms-toast__subtext:empty {
+  display: none;
+}
+.erms-toast__action {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--toast-accent);
+  text-decoration: none;
+}
+.erms-toast__action:hover {
+  text-decoration: underline;
+}
+.erms-toast__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+.erms-toast__close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+@media (max-width: 640px) {
+  .erms-toast-host {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: 16px;
+    width: auto;
+  }
+  .erms-toast {
+    grid-template-columns: 32px 1fr auto;
+    padding: 12px;
+  }
+}
+
+/* ============================================================
    Session Timeout Modal
    Shared warning overlay rendered by session_manager.php
    ============================================================ */

@@ -14,6 +14,7 @@ This folder contains the core schema, seed data, and optional feature migrations
 | Add consent tracking | `006_consent.sql` |
 | Add 2FA, device history, and security alerts | `007_security_upgrade.sql` |
 | Add passkeys / WebAuthn | `008_passkeys.sql` |
+| Add event reminder emails and in-app reminders | `009_event_reminders.sql` |
 
 ## File guide
 
@@ -55,6 +56,10 @@ Adds the security tables and columns used by:
 
 Adds the `passkey_credentials` table for WebAuthn and passkey login.
 
+### `009_event_reminders.sql`
+
+Adds the `event_reminders` log used by the daily event reminder job.
+
 ## Local import steps
 
 ### phpMyAdmin
@@ -79,6 +84,7 @@ mysql -u root event_registration_db < db/005_avatar.sql
 mysql -u root event_registration_db < db/006_consent.sql
 mysql -u root event_registration_db < db/007_security_upgrade.sql
 mysql -u root event_registration_db < db/008_passkeys.sql
+mysql -u root event_registration_db < db/009_event_reminders.sql
 ```
 
 ## Production import steps
@@ -108,6 +114,7 @@ user_backup_codes  2FA recovery codes
 totp_pending       in-progress 2FA enrollment
 security_alerts    account recovery tokens
 passkey_credentials passkey credential storage
+event_reminders      daily reminder log for event creator emails
 ```
 
 ## Maintenance jobs
@@ -126,4 +133,3 @@ DELETE FROM fp_attempts WHERE attempted_at < DATE_SUB(NOW(), INTERVAL 7 DAY);
 - Optional features are schema-gated in the application code.
 - If a migration is missing, the UI should hide the related control instead of failing on submit.
 - Keep `db/README.md` and the root README in sync whenever a new migration is added.
-

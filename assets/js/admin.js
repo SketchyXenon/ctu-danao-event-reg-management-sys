@@ -265,6 +265,9 @@ function adminApplyDimensionStyles() {
 
 function adminRegistrationsDoExport(format) {
   var exportDrop = document.getElementById('exportDrop');
+  var exportWrap = document.getElementById('exportDropWrap');
+  var exportBtn = document.getElementById('exportDropBtn');
+  var downloadFrameId = 'adminExportDownloadFrame';
   var scopeInput = document.querySelector('input[name="exportScope"]:checked');
   var searchInput = document.querySelector('[name="q"]');
   var statusInput = document.querySelector('[name="status"]');
@@ -279,13 +282,31 @@ function adminRegistrationsDoExport(format) {
     '&organizer_id=' + encodeURIComponent(organizerId);
   var url = 'export?type=registrations&format=' + format + '&scope=' + scope + '&' + base;
 
+  // Downloads do not navigate away, so do not leave the loader running.
+  if (window.ermsPageLoader && typeof window.ermsPageLoader.hide === 'function') {
+    window.ermsPageLoader.hide();
+  }
+
   if (format === 'pdf') {
     window.open(url, '_blank');
   } else {
-    if (window.ermsPageLoader) window.ermsPageLoader.show();
-    window.location.href = url;
+    var frame = document.getElementById(downloadFrameId);
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = downloadFrameId;
+      frame.name = downloadFrameId;
+      frame.style.display = 'none';
+      frame.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(frame);
+    }
+    frame.src = 'about:blank';
+    window.setTimeout(function () {
+      frame.src = url;
+    }, 0);
   }
-  if (exportDrop) exportDrop.style.display = 'none';
+  if (exportDrop) exportDrop.hidden = true;
+  if (exportWrap) exportWrap.classList.remove('open');
+  if (exportBtn) exportBtn.setAttribute('aria-expanded', 'false');
 }
 
 function adminRegistrationsUpdatePreview(status) {
@@ -328,9 +349,13 @@ window.addEventListener('pageshow', adminApplyDimensionStyles);
 document.addEventListener('click', function (e) {
   var exportToggle = e.target.closest('[data-export-toggle]');
   if (exportToggle) {
+    var exportWrap = document.getElementById('exportDropWrap');
     var exportDrop = document.getElementById('exportDrop');
+    var isOpen = exportDrop && !exportDrop.hidden;
     if (exportDrop) {
-      exportDrop.style.display = exportDrop.style.display === 'block' ? 'none' : 'block';
+      exportDrop.hidden = isOpen;
+      if (exportWrap) exportWrap.classList.toggle('open', !isOpen);
+      exportToggle.setAttribute('aria-expanded', String(!isOpen));
     }
     return;
   }
@@ -359,7 +384,10 @@ document.addEventListener('click', function (e) {
 
   var exportWrap = document.getElementById('exportDropWrap');
   var exportDrop = document.getElementById('exportDrop');
+  var exportBtn = document.getElementById('exportDropBtn');
   if (exportWrap && exportDrop && !exportWrap.contains(e.target)) {
-    exportDrop.style.display = 'none';
+    exportDrop.hidden = true;
+    exportWrap.classList.remove('open');
+    if (exportBtn) exportBtn.setAttribute('aria-expanded', 'false');
   }
 });

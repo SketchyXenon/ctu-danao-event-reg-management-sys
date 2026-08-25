@@ -216,7 +216,7 @@ try {
 <div class="page-content">
 
 <?php if ($msg): ?>
-  <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Users updated' : 'User notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+  <div class="c-alert c-alert--<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="<?= $msg_type === 'success' ? 'Users updated' : 'User notice' ?>" data-erms-notice-message="<?= htmlspecialchars(strip_tags($msg), ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <?= $msg_type === 'success'
         ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
@@ -498,23 +498,25 @@ try {
                           class="c-btn <?= $u['is_active'] ? 'c-btn--ghost' : 'c-btn--edit' ?> js-confirm-submit"
                           <?= $isSelf ? 'disabled' : '' ?>
                           data-confirm="<?= htmlspecialchars(($u['is_active'] ? 'Deactivate' : 'Activate') . ' ' . $u['full_name'] . '?', ENT_QUOTES) ?>"
-                          data-confirm-title="Review account action"
+                          data-confirm-title="Change account status"
                           data-confirm-subtext="This will update the selected account immediately."
-                          data-confirm-confirm-text="Continue">
+                          data-confirm-confirm-text="<?= $u['is_active'] ? 'Deactivate' : 'Activate' ?>">
                     <?= $u['is_active'] ? 'Deactivate' : 'Activate' ?>
                   </button>
                 </form>
 
                 <!-- Delete -->
                 <?php if (!$isSelf): ?>
-                  <form method="POST" class="form-inline user-action-form"
-                        data-confirm="<?= htmlspecialchars('Delete ' . $u['full_name'] . ' permanently? This action cannot be undone and all access for this account will be removed.', ENT_QUOTES) ?>"
-                        data-confirm-title="Delete account"
-                        data-confirm-subtext="This will permanently remove the account and revoke access.">
+                  <form method="POST" class="form-inline user-action-form">
                     <?= csrf_token_field() ?>
                     <input type="hidden" name="action"  value="delete">
                     <input type="hidden" name="user_id" value="<?= (int)$u['user_id'] ?>">
-                    <button type="submit" class="c-btn c-btn--del">
+                    <button type="button"
+                            class="c-btn c-btn--del js-confirm-submit"
+                            data-confirm="<?= htmlspecialchars('Delete ' . $u['full_name'] . ' permanently? This action cannot be undone and all access for this account will be removed.', ENT_QUOTES) ?>"
+                            data-confirm-title="Delete account"
+                            data-confirm-subtext="This will permanently remove the account and revoke access."
+                            data-confirm-confirm-text="Delete">
                       <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>

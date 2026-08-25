@@ -81,6 +81,7 @@ $filter_labels = [
     'cancelled' => 'cancelled registrations',
     'waitlist' => 'waitlist entries',
 ];
+$archive_cutoff_sql = 'DATE_SUB(NOW(), INTERVAL 7 DAY)';
 
 // ── Stats + queries ────────────────────────────────────────
 $stats          = ['total'=>0,'confirmed'=>0,'pending'=>0,'cancelled'=>0,'upcoming'=>0];
@@ -98,12 +99,19 @@ try {
            SUM(r.status != 'cancelled' AND e.date_time >= NOW()) AS upcoming
          FROM registrations r
          JOIN events e ON e.event_id = r.event_id
-         WHERE r.user_id = ?"
+         WHERE r.user_id = ?
+           AND e.date_time >= $archive_cutoff_sql"
     );
     $stats_q->execute([$user_id]);
     $stats = $stats_q->fetch(PDO::FETCH_ASSOC);
 
-    $wl_count_q = $pdo->prepare("SELECT COUNT(*) FROM waitlists WHERE user_id = ?");
+    $wl_count_q = $pdo->prepare(
+        "SELECT COUNT(*)
+         FROM waitlists w
+         JOIN events e ON e.event_id = w.event_id
+         WHERE w.user_id = ?
+           AND e.date_time >= $archive_cutoff_sql"
+    );
     $wl_count_q->execute([$user_id]);
     $waitlist_count = (int)$wl_count_q->fetchColumn();
 
@@ -122,6 +130,7 @@ try {
              JOIN events e ON e.event_id = r.event_id
              LEFT JOIN registrations r2 ON r2.event_id = e.event_id AND r2.status != 'cancelled'
              $where
+               AND e.date_time >= $archive_cutoff_sql
              GROUP BY r.registration_id
              ORDER BY e.date_time ASC"
         );
@@ -140,6 +149,7 @@ try {
              JOIN events e ON e.event_id = w.event_id
              LEFT JOIN registrations r ON r.event_id = e.event_id AND r.status != 'cancelled'
              WHERE w.user_id = ?
+               AND e.date_time >= $archive_cutoff_sql
              GROUP BY w.waitlist_id
              ORDER BY e.date_time ASC"
         );
@@ -288,7 +298,7 @@ try {
 
     <!-- Alert -->
     <?php if ($msg): ?>
-      <div class="alert alert-<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-title="<?= $msg_type === 'success' ? 'Registrations updated' : 'Registration notice' ?>" data-erms-notice-message="<?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
+      <div class="alert alert-<?= $msg_type ?>" data-auto-dismiss data-erms-notice data-erms-notice-mode="toast" data-erms-notice-title="<?= $msg_type === 'success' ? 'Registrations updated' : 'Registration notice' ?>" data-erms-notice-message="<?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?>" data-erms-notice-tone="primary">
         <?php if ($msg_type === 'success'): ?>
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         <?php else: ?>
@@ -489,7 +499,8 @@ try {
                   <button type="submit" class="btn btn-ghost btn-sm js-confirm-submit"
                           data-confirm="<?= htmlspecialchars('Leave the waitlist for \'' . $wl['title'] . '\'?', ENT_QUOTES) ?>"
                           data-confirm-title="Leave waitlist"
-                          data-confirm-subtext="This will remove your spot in the queue for this event.">
+                          data-confirm-subtext="This will remove your spot in the queue for this event."
+                          data-confirm-confirm-text="Leave">
                     <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     Leave
                   </button>
